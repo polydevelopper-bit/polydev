@@ -29,7 +29,8 @@ async function create(ref,amount,email){
   let rc;try{rc=await fetch(`https://${CFG.apiHost}/control/wallet.php?callback=${encodeURIComponent(cb.href)}`)}catch{throw down('Could not reach the payment server. Please try again in a few minutes.')}
   let jc;try{jc=await rc.json()}catch{console.debug('[pay] bad response',rc.status);throw down(GENERIC)}
   if(!jc.address_in){console.debug('[pay] refused',jc);throw down(GENERIC)}
-  const url=`https://${CFG.apiHost}/pay.php?address=${encodeURIComponent(jc.address_in)}&amount=${a}&provider=hosted&email=${encodeURIComponent(email)}&currency=${encodeURIComponent(CFG.currency)}`;
+  /* address_in already arrives URL-encoded: do NOT encode it again */
+  const url=`https://${CFG.apiHost}/pay.php?address=${jc.address_in}&amount=${a}&provider=hosted&email=${encodeURIComponent(email)}&currency=${encodeURIComponent(CFG.currency)}`;
   const o={id,ref,amount:a,ipn:jc.ipn_token||'',url,t:Date.now(),paid:false,mode:'card'};upd(o);return o;
 }
 async function check(o){
