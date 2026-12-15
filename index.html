@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyDev — Active Ragdoll Source Code</title>
+<meta name="description" content="Buy the full Unity Active Ragdoll project from PolyDev: physics movement, falls and recovery.">
+<meta property="og:title" content="PolyDev — Active Ragdoll Source Code">
+<meta property="og:description" content="Physics movement, falls & recovery. The full project from the devlog.">
+<meta property="og:image" content="assets/devlog-thumbnail.png">
+<link rel="icon" href="assets/avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* ================= SITE CONFIG — edit this block only ================= */
+window.POLYDEV = {
+  channelUrl: "https://www.youtube.com/@polydev",
+  videoUrl:   "https://www.youtube.com/@polydev",
+  deliveryUrl: "",   // shown as the Download button after payment (e.g. a private Drive/Mega/Dropbox link). Empty = "contact me" message.
+  product: { ref: "active-ragdoll", name: "Active Ragdoll", price: 25 },
+  pay: {
+    wallets: {       // ▼ paste your wallet addresses; leave '' to switch a network off
+      evm:'', btc:'', solana:'', trc20:'', ltc:'', doge:'', bitcoincash:'', ton:'', xmr:'', zec:'', xrp:''
+    },
+    cardWallet: '',  // USDC-on-Polygon wallet for card payouts. '' = reuse wallets.evm
+    apiHost: 'dry-morning-3c35.cantoosimen5.workers.dev',
+    checkoutHost: 'checkout.paygate.to',
+    currency: 'USD', minAmount: 1, addFees: true, theme: '#FFD60A',
+    statusCoins: ['polygon/usdc','polygon/usdt','erc20/usdt','erc20/usdc','bep20/usdt','bep20/usdc','trc20/usdt','sol/usdc','sol/usdt','sol/sol','btc','eth']
+  }
+};
+</script>
+<style>
+:root{--bg:#0b0b0c;--bg2:#141416;--ink:#f6f6f4;--mute:#9b9b97;--line:#26262a;--y:#ffd60a;--on-y:#0b0b0c;--r:18px}
+[data-theme=light]{--bg:#fff;--bg2:#f4f4f1;--ink:#0b0b0c;--mute:#62625e;--line:#e4e4df}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+a{color:inherit}
+::selection{background:var(--y);color:var(--on-y)}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:26px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;text-decoration:none;letter-spacing:-.02em}
+.brand img{width:34px;height:34px;border-radius:50%;background:var(--y)}
+.brand span{color:var(--y)}
+nav .sp{flex:1}
+nav a.l{font-size:.95rem;font-weight:500;color:var(--mute);text-decoration:none;transition:color .15s}
+nav a.l:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;font-size:1rem;padding:14px 26px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s,border-color .15s,opacity .15s}
+.btn.p{background:var(--y);color:var(--on-y)}
+.btn.p:hover{transform:translateY(-2px);background:#ffe14d}
+.btn.g{border-color:var(--line);color:var(--ink);background:transparent}
+.btn.g:hover{border-color:var(--y)}
+.btn.s{padding:9px 18px;font-size:.9rem}
+.btn[disabled]{opacity:.55;cursor:wait;transform:none}
+.ico{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:1rem;display:grid;place-items:center;transition:border-color .15s}
+.ico:hover{border-color:var(--y)}
+.hero{padding:84px 0 70px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--y);margin-bottom:20px}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y)}
+h1{font-size:clamp(2.6rem,6vw,4.8rem);font-weight:800;line-height:1.02;letter-spacing:-.04em}
+h1 em{font-style:normal;color:var(--y)}
+.lead{font-size:1.2rem;color:var(--mute);margin:22px 0 32px;max-width:480px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:30px}
+.chip{font-size:.85rem;font-weight:500;padding:7px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
+.stage{position:relative;padding:20px}
+.shard{position:absolute;background:var(--y);z-index:0}
+.shard.a{inset:0 22% 18% 0;clip-path:polygon(0 8%,62% 0,100% 38%,70% 100%,10% 84%)}
+.shard.b{right:0;bottom:0;width:38%;height:44%;background:var(--ink);opacity:.9;clip-path:polygon(24% 0,100% 20%,80% 100%,0 70%)}
+.stage img.shot{position:relative;z-index:1;width:100%;display:block;border-radius:var(--r);box-shadow:0 24px 60px #0007;transform:perspective(1000px) rotateY(-5deg) rotateX(2deg);transition:transform .4s}
+.stage:hover img.shot{transform:perspective(1000px) rotateY(0) rotateX(0)}
+.stage .av{position:absolute;z-index:2;left:-6px;bottom:-14px;width:84px;height:84px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 8px 24px #0005;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+section{padding:84px 0}
+.alt{background:var(--bg2)}
+h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
+.sub{color:var(--mute);font-size:1.1rem;max-width:560px;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:border-color .2s,transform .2s}
+.alt .card{background:var(--bg)}
+.card:hover{border-color:var(--y);transform:translateY(-3px)}
+.card .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--y);color:var(--on-y);font-weight:800;margin-bottom:16px}
+.card h3{font-size:1.1rem;margin-bottom:6px}
+.card p{color:var(--mute);font-size:.95rem}
+.buy{display:grid;grid-template-columns:1.1fr 1fr;border-radius:28px;overflow:hidden;border:1px solid var(--line)}
+.buy .l{padding:44px;background:var(--y);color:var(--on-y)}
+.buy .l h2{margin-bottom:6px}
+.buy .l ul{list-style:none;padding:0;margin-top:22px;display:grid;gap:10px}
+.buy .l li{display:flex;gap:10px;font-weight:600}
+.buy .l li:before{content:"✓";font-weight:800}
+.buy .r{padding:44px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--bg2)}
+.price{font-size:3.8rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.price small{font-size:1rem;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:6px}
+.note{font-size:.85rem;color:var(--mute)}
+.ok{display:none;color:var(--y);font-weight:700}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-weight:600;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary:after{content:"+";color:var(--y);font-size:1.4rem;line-height:1}
+details[open] summary:after{content:"–"}
+details p{color:var(--mute);margin-top:10px;max-width:640px}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mute);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* payment modal + toast */
+.pm{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50;padding:20px;animation:fi .2s}
+.pm-b{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:34px;max-width:440px;width:100%;box-shadow:0 30px 80px #000a}
+.pm-b h3{font-size:1.5rem;letter-spacing:-.02em;margin:4px 0 10px}
+.pm-x{position:absolute;right:14px;top:12px;background:none;border:0;color:var(--mute);font-size:1.8rem;cursor:pointer;line-height:1}
+.pm-k{font-size:.8rem;font-weight:700;color:var(--y);letter-spacing:.04em;text-transform:uppercase}
+.pm-amt{font-size:2.6rem;font-weight:800;margin:6px 0 14px}.pm-amt span{font-size:1rem;color:var(--mute);margin-left:6px;font-weight:500}
+.pm-c{display:block;font-size:.85rem;color:var(--mute);margin:14px 0 8px}
+.pm-c input{width:100%;margin-top:6px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}
+.pm-c input:focus{outline:0;border-color:var(--y)}
+.pm-go{width:100%;margin-top:10px}
+.pm-s{font-size:.8rem;color:var(--mute);margin-top:16px}
+.pm-st{min-height:1.3em;margin-top:12px;font-size:.9rem;color:var(--mute)}.pm-st.bad{color:#ff6b5e}
+.by{color:var(--mute);margin-bottom:16px}
+.pm-spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--y);border-radius:50%;animation:sp 1s linear infinite;margin:18px 0}
+.pm-okc{width:64px;height:64px;border-radius:50%;background:var(--y);color:var(--on-y);display:grid;place-items:center;font-size:2rem;font-weight:800;margin-bottom:14px}
+.pm-row{display:flex;gap:10px;flex-wrap:wrap}
+.pm-t{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--y);color:var(--on-y);font-weight:600;padding:12px 20px;border-radius:999px;z-index:60;box-shadow:0 10px 30px #0006;transition:opacity .4s}.pm-t.out{opacity:0}
+@keyframes fi{from{opacity:0}}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:860px){.hero .wrap,.buy{grid-template-columns:1fr}nav a.l{display:none}.hero{padding-top:44px}.buy .l,.buy .r{padding:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="brand" href="#top"><img src="assets/avatar.png" alt="PolyDev"><div>Poly<span>Dev</span></div></a>
+  <span class="sp"></span>
+  <a class="l" href="#inside">What's inside</a><a class="l" href="#how">How it works</a><a class="l" href="#faq">FAQ</a>
+  <a class="btn p s" href="#buy">Get the source</a>
+  <button class="ico" id="theme" aria-label="Toggle theme" title="Toggle theme">◐</button>
+</nav></div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+  <div>
+    <span class="eyebrow">Devlog project · Source code</span>
+    <h1>Active ragdoll,<br><em>ready to ship.</em></h1>
+    <p class="lead">The full project from my devlog: physics-driven movement, realistic falls and smooth recovery. Open it, learn from it, build on it.</p>
+    <div class="cta"><a class="btn p" href="#buy">Buy source code</a><a class="btn g" id="watch" target="_blank" rel="noopener" href="#">▶ Watch the devlog</a></div>
+    <div class="chips"><span class="chip">Physics movement</span><span class="chip">Falls &amp; recovery</span><span class="chip">Full project</span></div>
+  </div>
+  <div class="stage"><div class="shard a"></div><div class="shard b"></div>
+    <img class="shot" src="assets/devlog-thumbnail.png" alt="Active Ragdoll devlog: physics movement, falls and recovery" width="1920" height="1080">
+    <img class="av" src="assets/avatar.png" alt="" aria-hidden="true"></div>
+</div></div>
+
+<section id="inside" class="alt"><div class="wrap">
+  <h2>What's inside</h2><p class="sub">Everything you saw in the video, in one clean project.</p>
+  <div class="grid">
+    <div class="card"><div class="n">1</div><h3>Physics movement</h3><p>A character that walks with forces and joints instead of canned animation.</p></div>
+    <div class="card"><div class="n">2</div><h3>Falls &amp; knockdowns</h3><p>Reacts to hits and flying objects in a believable, tunable way.</p></div>
+    <div class="card"><div class="n">3</div><h3>Recovery system</h3><p>Regains balance and gets back on its feet after a fall.</p></div>
+    <div class="card"><div class="n">4</div><h3>Demo playground</h3><p>The prototype arena with balls and props to stress-test the ragdoll.</p></div>
+    <div class="card"><div class="n">5</div><h3>Easy to tweak</h3><p>Adjust strength, balance and stiffness to fit your game's feel.</p></div>
+    <div class="card"><div class="n">6</div><h3>Use it anywhere</h3><p>License for your own projects, personal or commercial.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2><p class="sub">No account, no sign-up. Pay and get your files.</p>
+  <div class="grid">
+    <div class="card"><div class="n">1</div><h3>Choose how to pay</h3><p>Card, Apple Pay, Google Pay, or crypto (BTC, ETH, USDT, USDC, SOL and more).</p></div>
+    <div class="card"><div class="n">2</div><h3>Pay on PayGate</h3><p>You're sent to a secure PayGate checkout page. Your details never touch this site.</p></div>
+    <div class="card"><div class="n">3</div><h3>Download the project</h3><p>This page detects the payment automatically and unlocks your download.</p></div>
+  </div>
+</div></section>
+
+<section id="buy" class="alt"><div class="wrap">
+  <div class="buy">
+    <div class="l"><h2 id="pname">Active Ragdoll</h2><p style="font-weight:500">Complete project source code</p>
+      <ul><li>Full project files</li><li>Movement, fall &amp; recovery scripts</li><li>Demo scene from the devlog</li><li>Use in your own games</li></ul></div>
+    <div class="r">
+      <div class="price" id="price">$—</div>
+      <span class="note">One-time payment · No account needed</span>
+      <button class="btn p" id="buyBtn" type="button">Buy now</button>
+      <a class="btn p" id="dlBtn" style="display:none" target="_blank" rel="noopener" href="#">⬇ Download source</a>
+      <div class="ok" id="okMsg">✓ Purchased on this device. Thank you!</div>
+      <button class="btn g s" id="recheck" type="button" style="align-self:flex-start">Already paid? Check payment</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>FAQ</h2><p class="sub"></p>
+  <details><summary>How do I receive the source code?</summary><p>As soon as PayGate confirms your payment, the download button appears on this page. Keep the page open, or use "Already paid?" on the same device later.</p></details>
+  <details><summary>Which engine does it use?</summary><p>The same one shown in the devlog. Check the video for the exact engine and version.</p></details>
+  <details><summary>Can I use it in commercial games?</summary><p>Yes, in your own projects. Reselling or redistributing the source itself isn't allowed.</p></details>
+  <details><summary>My payment isn't detected.</summary><p>Blockchain and card confirmations can take a few minutes. Press "Already paid?" after a bit; if it still fails, message me on YouTube with your order details.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> PolyDev</span><a id="ch" href="#" target="_blank" rel="noopener">YouTube channel ↗</a></div></footer>
+
+<script>
+(()=>{
+const P=window.POLYDEV,CFG=P.pay,$=i=>document.getElementById(i),root=document.documentElement;
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
+
+/* ---------- theme ---------- */
+let sv=null;try{sv=localStorage.getItem('pd-theme')}catch{}
+const setTheme=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem('pd-theme',t)}catch{}};
+setTheme(sv||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+$('theme').onclick=()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');
+$('yr').textContent=new Date().getFullYear();$('watch').href=P.videoUrl;$('ch').href=P.channelUrl;
+$('pname').textContent=P.product.name;$('price').innerHTML=usd(P.product.price)+'<small>'+E(CFG.currency)+'</small>';
+
+/* ---------- PayGate logic (same flow as RecompWatch) ---------- */
+const wallets=()=>Object.fromEntries(Object.entries(CFG.wallets).map(([k,v])=>[k,String(v||'').trim()]).filter(x=>x[1]));
+const cardWallet=()=>String(CFG.cardWallet||CFG.wallets.evm||'').trim();
+const cryptoReady=()=>Object.keys(wallets()).length>0;
+const ready=()=>cryptoReady()||!!cardWallet();
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>b.toString(16).padStart(2,'0')).join('');
+const load=()=>{try{return JSON.parse(localStorage.getItem('pd-orders')||'[]')}catch{return[]}};
+const store=a=>{try{localStorage.setItem('pd-orders',JSON.stringify(a.slice(-60)))}catch{}};
+const upd=o=>{const a=load(),i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);store(a)};
+const isPaid=()=>load().some(o=>o.ref===P.product.ref&&o.paid);
+const nice=e=>/failed to fetch|networkerror|load failed|cors/i.test(e.message)?'Your browser could not reach PayGate (offline or blocked). Please try again.':e.message;
+
+async function create(mode,email){
+  if(!ready())throw new Error('Payments are not switched on yet.');
+  const a=Math.round(P.product.price*100)/100;
+  if(!(a>=CFG.minAmount))throw new Error('Minimum is '+usd(CFG.minAmount)+'.');
+  if(!/^https?:$/.test(location.protocol))throw new Error('Open the site from its https:// address (GitHub Pages): PayGate needs a real callback URL.');
+  const id=P.product.ref+'-'+Date.now().toString(36)+rnd();
+  const cb=new URL(location.href);cb.search='';cb.hash='';cb.searchParams.set('order',id);
+  if(mode==='card'){
+    const cw=cardWallet();if(!cw)throw new Error('Card payments are not switched on yet.');
+    if(!/^\S+@\S+\.\S+$/.test(email||''))throw new Error('Please enter a valid email for the card checkout.');
+    const rc=await fetch(`https://${CFG.apiHost}/control/wallet.php?address=${encodeURIComponent(cw)}&callback=${encodeURIComponent(cb.href)}`);
+    let jc;try{jc=await rc.json()}catch{throw new Error('PayGate answered with something unexpected (HTTP '+rc.status+').')}
+    if(!jc.address_in)throw new Error(jc.error||jc.message||'PayGate refused the card request.');
+    const url=`https://${CFG.checkoutHost}/pay.php?address=${jc.address_in}&amount=${a}&provider=hosted&email=${encodeURIComponent(email)}&currency=${encodeURIComponent(CFG.currency)}`;
+    const o={id,ref:P.product.ref,amount:a,ipn:jc.ipn_token||'',url,t:Date.now(),paid:false,mode:'card'};upd(o);return o;
+  }
+  if(!cryptoReady())throw new Error('Crypto payments are not switched on yet.');
+  const r=await fetch(`https://${CFG.apiHost}/crypto/multi-hosted-wallet.php`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({...wallets(),fiat_amount:a,fiat_currency:CFG.currency,callback:cb.href})});
+  let j;try{j=await r.json()}catch{throw new Error('PayGate answered with something unexpected (HTTP '+r.status+').')}
+  if(!j.payment_token)throw new Error(j.error||j.message||'PayGate refused the request.');
+  const q=encodeURIComponent,bg=root.getAttribute('data-theme')==='light'?'#ffffff':'#0b0b0c';
+  const url=`https://${CFG.checkoutHost}/crypto/hosted.php?payment_token=${j.payment_token}&add_fees=${CFG.addFees?1:0}&theme=${q(CFG.theme)}&button=${q(CFG.theme)}&background=${q(bg)}`;
+  const o={id,ref:P.product.ref,amount:a,ipn:j.ipn_token||'',url,t:Date.now(),paid:false};upd(o);return o;
+}
+async function check(o){
+  if(!o.ipn)return false;
+  if(o.mode==='card'){
+    const j=await fetch(`https://${CFG.apiHost}/control/payment-status.php?ipn_token=${encodeURIComponent(o.ipn)}`).then(r=>r.json()).catch(()=>null);
+    if(!j||String(j.status||'').toLowerCase()!=='paid')return false;
+    o.paid=true;o.coin='card';o.tx=j.txid_in||'';upd(o);return true;
+  }
+  const hit=await Promise.all(CFG.statusCoins.map(c=>fetch(`https://${CFG.apiHost}/crypto/payment-status.php?ipn_token=${o.ipn}&ticker=${encodeURIComponent(c)}`).then(r=>r.json()).then(j=>String(j.status||'').toLowerCase()==='paid'?j:null).catch(()=>null)));
+  const j=hit.find(Boolean);if(!j)return false;
+  o.paid=true;o.coin=j.coin||'';o.tx=j.txid_in||'';upd(o);return true;
+}
+
+/* ---------- UI ---------- */
+let M=null,T=null;
+const onKey=e=>{if(e.key==='Escape')close()};
+function close(){clearInterval(T);T=null;if(M){M.remove();M=null}document.removeEventListener('keydown',onKey)}
+function modal(html){close();M=document.createElement('div');M.className='pm';M.innerHTML=`<div class="pm-b" role="dialog" aria-modal="true"><button class="pm-x" aria-label="Close">×</button>${html}</div>`;
+  M.addEventListener('click',e=>{if(e.target===M||e.target.closest('.pm-x'))close()});document.body.appendChild(M);document.addEventListener('keydown',onKey);return M}
+function toast(t){const d=document.createElement('div');d.className='pm-t';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),2600);setTimeout(()=>d.remove(),3100)}
+function refreshBuy(){const paid=isPaid();$('okMsg').style.display=paid?'block':'none';$('buyBtn').style.display=paid?'none':'';$('recheck').style.display=paid?'none':'';
+  const d=$('dlBtn');if(paid&&P.deliveryUrl){d.href=P.deliveryUrl;d.style.display=''}else d.style.display='none'}
+
+function openPay(){
+  if(!ready()){modal(`<div class="pm-k">Almost there</div><h3>${E(P.product.name)}</h3><p class="by">Payments aren't switched on yet. The site owner needs to paste a wallet address into the config block in <code>index.html</code>.</p>`);return}
+  const m=modal(`<div class="pm-k">Source code</div><h3>${E(P.product.name)}</h3>
+    <div class="pm-amt">${usd(P.product.price)}<span>${E(CFG.currency)}</span></div>
+    ${cardWallet()?`<label class="pm-c">Email (for your card receipt)<input class="pm-em" type="email" autocomplete="email" placeholder="you@example.com"></label><button type="button" class="btn p pm-go pm-card">💳 Pay with card / Apple Pay / Google Pay</button>`:''}
+    ${cryptoReady()?`<button type="button" class="btn ${cardWallet()?'g':'p'} pm-go pm-cr">🪙 Pay with crypto</button>`:''}
+    <p class="pm-s">No account, no KYC. Card, Apple Pay or Google Pay, or crypto: BTC, ETH, USDT, USDC, SOL, LTC, XMR and more.</p><div class="pm-st" aria-live="polite"></div>`);
+  const em=m.querySelector('.pm-em'),st=m.querySelector('.pm-st'),btns=[...m.querySelectorAll('.pm-go')];
+  const start=async(mode,btn)=>{
+    const label=btn.textContent;
+    if(mode==='card'&&!/^\S+@\S+\.\S+$/.test((em.value||'').trim())){st.className='pm-st bad';st.textContent='Enter your email first (PayGate needs it for the card receipt).';em.focus();return}
+    const tab=window.open('','_blank');
+    btns.forEach(b=>b.disabled=true);btn.textContent='Creating your checkout…';st.className='pm-st';st.textContent='';
+    try{const ord=await create(mode,em?em.value.trim():'');if(tab){tab.opener=null;tab.location.href=ord.url}wait(m,ord)}
+    catch(e){if(tab)tab.close();btns.forEach(b=>b.disabled=false);btn.textContent=label;st.className='pm-st bad';st.textContent=nice(e)}
+  };
+  m.querySelectorAll('.pm-card').forEach(b=>b.onclick=()=>start('card',b));
+  m.querySelectorAll('.pm-cr').forEach(b=>b.onclick=()=>start('crypto',b));
+}
+function wait(m,ord){
+  const box=m.querySelector('.pm-b');
+  box.innerHTML=`<button class="pm-x" aria-label="Close">×</button><div class="pm-k">${usd(ord.amount)} ${E(CFG.currency)}</div><h3>Complete the payment in the PayGate tab</h3>
+    <div class="pm-spin"></div><p class="by">Finish paying in the PayGate tab (for crypto, send the exact amount) and keep this window open. We'll notice when it lands.</p>
+    <div class="pm-row"><a class="btn g s" href="${E(ord.url)}" target="_blank" rel="noopener">Re-open checkout ↗</a><button type="button" class="btn p s pm-chk">I've paid, check now</button></div><div class="pm-st" aria-live="polite"></div>`;
+  const st=box.querySelector('.pm-st');let n=0,busy=false;
+  const run=async manual=>{if(busy)return;busy=true;if(manual){st.className='pm-st';st.textContent='Checking…'}
+    const ok=await check(ord);busy=false;
+    if(ok)return done(m);
+    if(manual)st.textContent='Not seen yet. Confirmations can take a few minutes.';
+    if(++n>40)clearInterval(T)};
+  box.querySelector('.pm-chk').onclick=()=>run(true);
+  clearInterval(T);T=setInterval(()=>run(false),30000);run(false);
+}
+function done(m){clearInterval(T);refreshBuy();
+  const link=P.deliveryUrl?`<a class="btn p" href="${E(P.deliveryUrl)}" target="_blank" rel="noopener">⬇ Download source</a>`:`<p class="by">Payment confirmed. Message me on YouTube to receive your files.</p>`;
+  m.querySelector('.pm-b').innerHTML=`<button class="pm-x" aria-label="Close">×</button><div class="pm-okc">✓</div><h3>Payment received. Thank you!</h3><p class="by">Your support keeps the devlogs coming.</p><div class="pm-row">${link}<button type="button" class="btn g pm-fin">Close</button></div>`;
+  m.querySelector('.pm-fin').onclick=close}
+
+async function recheck(){
+  const o=load().filter(x=>x.ref===P.product.ref&&!x.paid).pop();
+  if(!o){toast('No pending payment found on this device.');return}
+  toast('Checking…');const ok=await check(o);
+  if(ok){refreshBuy();toast('✓ Payment found!')}else toast('Not seen yet. It can take a few minutes.')}
+
+$('buyBtn').onclick=openPay;$('recheck').onclick=recheck;refreshBuy();
+/* returning from PayGate with ?order=… */
+const oid=new URLSearchParams(location.search).get('order');
+if(oid){history.replaceState(null,'',location.pathname);const o=load().find(x=>x.id===oid);
+  if(o&&!o.paid){const m=modal('');wait(m,o)}else if(!o)toast('Order not found on this device.')}
+})();
+</script>
+</body>
+</html>
