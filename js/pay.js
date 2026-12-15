@@ -43,6 +43,21 @@ async function recheck(ref){const o=load().filter(x=>x.ref===ref&&!x.paid).pop()
   toast('Checking your payment…');const ok=await check(o);toast(ok?'✓ Payment found — unlocked!':'Not seen yet. It can take a minute or two to confirm.');return ok}
 
 /* ---------- UI ---------- */
+const INFO=`<div class="pm-info">
+  <ol class="pm-steps">
+    <li><b>Pick any provider</b> on the checkout page (card, Apple Pay or Google Pay are the simplest).</li>
+    <li><b>Pay the total it shows.</b> That is final. Do not change the amount and do not add money to "reach" the price.</li>
+    <li><b>Come back here.</b> Your download unlocks automatically once the payment is confirmed.</li>
+  </ol>
+  <details class="pm-faq"><summary>Checkout shows “You get … USDC”, lower than the price. Why?</summary>
+    <p>Some providers (for example MoonPay) are crypto payment processors. They turn your card payment into USDC and send it to us automatically. “You get” is the amount after their fees and exchange rate. You do <b>not</b> receive crypto, you do not need a wallet and you do not need to top up anything.</p>
+    <p>You pay exactly the “You spend” amount and your purchase is credited in full. If you prefer, go back and pick another provider.</p>
+  </details>
+  <details class="pm-faq"><summary>Why can the total differ slightly between providers?</summary>
+    <p>Each provider applies its own processing fee and shows it before you pay. Whatever total you see on the final screen is all you will be charged.</p>
+  </details>
+</div>`;
+
 let M=null,T=null;
 const onKey=e=>{if(e.key==='Escape')close()};
 function close(){clearInterval(T);T=null;if(M){M.remove();M=null}document.removeEventListener('keydown',onKey)}
@@ -56,11 +71,11 @@ function open(o){
   if(!ready()){modal(`<div class="pm-k">Almost there</div><h3>${E(title)}</h3><p class="by">Payments aren't available right now. Please email <a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> and I'll sort it out.</p>`);return}
   const def=o.amount||CFG.presets[Math.min(1,CFG.presets.length-1)];
   const m=modal(`<div class="pm-k">${fixed?'Source code':'Support'}</div><h3>${E(title)}</h3>${o.note?`<p class="by">${E(o.note)}</p>`:''}
-    ${fixed?`<div class="pm-amt"><b>${usd(o.price)}</b><span>${E(CFG.currency)}</span></div>`
+    ${fixed?`<div class="pm-amt"><b>${usd(o.price)}</b><span>${E(CFG.currency)}</span></div><p class="pm-fee">Price of the source code. Some payment providers add a small processing fee; it is shown on their page <b>before</b> you confirm.</p>`
     :`<div class="pm-chips">${CFG.presets.map(a=>`<button type="button" class="chip${a===def?' on':''}" data-a="${a}">${usd(a)}</button>`).join('')}</div><label class="pm-c">Or any amount (${E(CFG.currency)})<input class="pm-ai" type="number" min="${CFG.minAmount}" step="0.01" inputmode="decimal" value="${def}"></label>`}
     <label class="pm-c">Email (for your receipt)<input class="pm-em" type="email" autocomplete="email" placeholder="you@example.com"></label>
     <button type="button" class="btn pri pm-go pm-card"><svg class="pm-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Pay with card / Apple Pay / Google Pay →</span></button>
-    <p class="pm-s">No account needed. Secure checkout opens in a new tab.</p><div class="pm-st" aria-live="polite"></div>`);
+    <p class="pm-s">No account needed. Secure checkout opens in a new tab.</p><div class="pm-st" aria-live="polite"></div>${INFO}`);
   const inp=m.querySelector('.pm-ai'),em=m.querySelector('.pm-em'),st=m.querySelector('.pm-st'),btn=m.querySelector('.pm-card');
   m.querySelectorAll('.pm-chips .chip').forEach(c=>c.onclick=()=>{inp.value=c.dataset.a;m.querySelectorAll('.pm-chips .chip').forEach(x=>x.classList.toggle('on',x===c))});
   inp&&(inp.oninput=()=>m.querySelectorAll('.pm-chips .chip').forEach(x=>x.classList.toggle('on',x.dataset.a===inp.value)));
@@ -78,7 +93,7 @@ function open(o){
 }
 function wait(m,ord,o){
   m.querySelector('.pm-b').innerHTML=`<button class="pm-x" aria-label="Close">×</button><div class="pm-k">${usd(ord.amount)} ${E(CFG.currency)}</div><h3>Complete the payment in the checkout tab</h3>
-    <div class="pm-spin"></div><p class="by">Finish paying in the checkout tab (card, Apple Pay or Google Pay) and keep this window open. We'll notice when it goes through.</p>
+    <div class="pm-spin"></div><p class="by">Finish paying in the checkout tab and keep this window open. Pay the total shown there. It is final, so no top-up is needed even if it says “You get … USDC”. We'll notice when it goes through.</p>
     <p><a class="btn sm" href="${E(ord.url)}" target="_blank" rel="noopener">Re-open checkout ↗</a> <button type="button" class="btn sm dark pm-chk">I've paid — check now</button></p><div class="pm-st" aria-live="polite"></div>`;
   const st=m.querySelector('.pm-st');let n=0,busy=false;
   const run=async manual=>{if(busy)return;busy=true;if(manual){st.className='pm-st';st.textContent='Checking…'}

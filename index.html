@@ -19,7 +19,7 @@ window.POLYDEV={
   channel:'https://www.youtube.com/@polydev',
   products:{
     'active-ragdoll':{
-      name:'Active Ragdoll', price:75,
+      name:'Active Ragdoll', price:77,
       delivery:'',   // private download link (Drive / Mega / Dropbox / itch). Shown after payment. Empty = "contact me" message.
       img:'assets/devlog0.jpg',
       blurb:'The full project from Devlog #0: a character that moves with physics, gets knocked over by whatever you throw at it, and climbs back to its feet.',
@@ -134,6 +134,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 .pm p a.btn,.pm p button.btn{margin:4px 4px 0 0}
 .pm-s{font-size:.78rem;color:var(--mute);margin-top:14px}
+.pm-fee{font-size:.82rem;color:var(--mute);margin:-6px 0 14px;line-height:1.45}.pm-fee b{color:var(--ink)}
+.pm-info{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:.84rem;color:var(--mute);line-height:1.5}
+.pm-steps{list-style:none;counter-reset:s;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.pm-steps li{counter-increment:s;position:relative;padding-left:30px}
+.pm-steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#102016;font:800 .72rem system-ui,sans-serif;display:grid;place-items:center}
+.pm-steps b,.pm-faq p b{color:var(--ink)}
+.pm-faq{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;background:var(--bg)}
+.pm-faq summary{cursor:pointer;color:var(--ink);font-weight:600;list-style:none;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.pm-faq summary::-webkit-details-marker{display:none}.pm-faq summary::after{content:"+";font-weight:800;color:var(--lk);flex:none}.pm-faq[open] summary::after{content:"–"}
+.pm-faq p{margin:8px 0 0}
 .pm-st{min-height:1.2em;font-size:.88rem;margin-top:10px;color:var(--mute)}.pm-st.bad{color:var(--err)}
 .pm-spin{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:16px 0}@keyframes sp{to{transform:rotate(360deg)}}
 .pm-ok{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#102016;font-size:2rem;font-weight:800;display:grid;place-items:center;margin-bottom:12px}
@@ -208,7 +218,7 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.
 /* ---------- devlogs + shop ---------- */
 function buyBlock(ref,p){
   if(RWPay.isPaid(ref))return `<div class="own">✓ Purchased on this device. Thank you!${p.delivery?`<br><a class="btn pri" href="${E(p.delivery)}" target="_blank" rel="noopener">⬇ Download source</a>`:`<br><span style="font-weight:500">Email polydevbit@protonmail.com and I'll send you the files.</span>`}</div>`;
-  return `<div class="buy"><div class="price">${usd(p.price)}<small>${E(RWPay.cfg.currency)} · one-time</small></div><button class="btn pri" type="button" data-buy="${E(ref)}">Buy source code</button></div>
+  return `<div class="buy"><div class="price">${usd(p.price)}<small>${E(RWPay.cfg.currency)} · one-time · provider fees may apply</small></div><button class="btn pri" type="button" data-buy="${E(ref)}">Buy source code</button></div>
     <button class="lnk" type="button" data-chk="${E(ref)}">${RWPay.pending(ref)?'Payment started? Check it now':'Already paid? Check payment'}</button>`;
 }
 function render(){
