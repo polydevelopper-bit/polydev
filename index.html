@@ -2,322 +2,250 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PolyDev — Active Ragdoll Source Code</title>
-<meta name="description" content="Buy the full Unity Active Ragdoll project from PolyDev: physics movement, falls and recovery.">
-<meta property="og:title" content="PolyDev — Active Ragdoll Source Code">
-<meta property="og:description" content="Physics movement, falls & recovery. The full project from the devlog.">
-<meta property="og:image" content="assets/devlog-thumbnail.png">
-<link rel="icon" href="assets/avatar.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolyDev — Game dev devlogs &amp; source code</title>
+<meta name="description" content="PolyDev makes physics-driven game prototypes on YouTube. Watch the devlogs, then buy the full source code: Active Ragdoll with falls and recovery.">
+<meta property="og:title" content="PolyDev — Game dev devlogs & source code">
+<meta property="og:description" content="Active Ragdoll: physics movement, falls & recovery. Full project source code.">
+<meta property="og:image" content="assets/devlog0.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
 <script>
-/* ================= SITE CONFIG — edit this block only ================= */
-window.POLYDEV = {
-  channelUrl: "https://www.youtube.com/@polydev",
-  videoUrl:   "https://www.youtube.com/@polydev",
-  deliveryUrl: "",   // shown as the Download button after payment (e.g. a private Drive/Mega/Dropbox link). Empty = "contact me" message.
-  product: { ref: "active-ragdoll", name: "Active Ragdoll", price: 25 },
-  pay: {
-    wallets: {       // ▼ paste your wallet addresses; leave '' to switch a network off
-      evm:'', btc:'', solana:'', trc20:'', ltc:'', doge:'', bitcoincash:'', ton:'', xmr:'', zec:'', xrp:''
-    },
-    cardWallet: '',  // USDC-on-Polygon wallet for card payouts. '' = reuse wallets.evm
-    apiHost: 'dry-morning-3c35.cantoosimen5.workers.dev',
-    checkoutHost: 'checkout.paygate.to',
-    currency: 'USD', minAmount: 1, addFees: true, theme: '#FFD60A',
-    statusCoins: ['polygon/usdc','polygon/usdt','erc20/usdt','erc20/usdc','bep20/usdt','bep20/usdc','trc20/usdt','sol/usdc','sol/usdt','sol/sol','btc','eth']
-  }
+try{document.documentElement.dataset.theme=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}
+/* ================= SITE CONFIG — the only block you edit ================= */
+window.POLYDEV={
+  channel:'https://www.youtube.com/@polydev',
+  products:{
+    'active-ragdoll':{
+      name:'Active Ragdoll', price:75,
+      delivery:'',   // private download link (Drive / Mega / Dropbox / itch). Shown after payment. Empty = "contact me" message.
+      img:'assets/devlog0.jpg',
+      blurb:'The full project from Devlog #0: a character that moves with physics, gets knocked over by whatever you throw at it, and climbs back to its feet.',
+      features:['Physics-driven movement','Falls and knockdowns from hits and props','Balance and recovery system','Prototype arena with balls and props','Strength, balance and stiffness are easy to tweak','Use it in your own games, personal or commercial']
+    }
+  },
+  devlogs:[   // add a new object here for each new devlog; the newest goes first
+    {n:0, title:'Active Ragdoll', desc:'Physics movement, falls and recovery. How I built a character that stumbles, falls and gets back up on its own.',
+     url:'',   // paste the YouTube link of this devlog (empty = opens the channel)
+     img:'assets/devlog0.jpg', product:'active-ragdoll', tags:['Physics','Ragdoll','Game feel']}
+  ]
 };
 </script>
 <style>
-:root{--bg:#0b0b0c;--bg2:#141416;--ink:#f6f6f4;--mute:#9b9b97;--line:#26262a;--y:#ffd60a;--on-y:#0b0b0c;--r:18px}
-[data-theme=light]{--bg:#fff;--bg2:#f4f4f1;--ink:#0b0b0c;--mute:#62625e;--line:#e4e4df}
+:root{--bg:#062a30;--bg2:#0a3a41;--sky1:#0d6470;--floor:#0b3f47;--grid:#1f737b;--ink:#effffc;--mute:#9cc7c4;--line:#1a5159;--acc:#d6f21a;--lk:#d6f21a;--sh:#021417;--pop:#ff4d3d;--err:#ff7a6e}
+[data-theme=light]{--bg:#effcfb;--bg2:#fff;--sky1:#35cbc8;--floor:#fbffff;--grid:#b4dcdb;--ink:#0a2a30;--mute:#446a6a;--line:#bfe4e0;--lk:#2a7300;--sh:#0a2a30;--err:#c62828}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
-a{color:inherit}
-::selection{background:var(--y);color:var(--on-y)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font:400 1.05rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+a{color:inherit}img{max-width:100%;display:block}
+h1,h2,h3{font-family:Montserrat,sans-serif;letter-spacing:-.03em;line-height:1.06}
+::selection{background:var(--acc);color:#102016}
+:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
 .wrap{max-width:1120px;margin:auto;padding:0 24px}
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav{display:flex;align-items:center;gap:26px;height:68px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;text-decoration:none;letter-spacing:-.02em}
-.brand img{width:34px;height:34px;border-radius:50%;background:var(--y)}
-.brand span{color:var(--y)}
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:2px solid var(--line)}
+nav{display:flex;align-items:center;gap:22px;height:66px}
 nav .sp{flex:1}
-nav a.l{font-size:.95rem;font-weight:500;color:var(--mute);text-decoration:none;transition:color .15s}
-nav a.l:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;font-size:1rem;padding:14px 26px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s,border-color .15s,opacity .15s}
-.btn.p{background:var(--y);color:var(--on-y)}
-.btn.p:hover{transform:translateY(-2px);background:#ffe14d}
-.btn.g{border-color:var(--line);color:var(--ink);background:transparent}
-.btn.g:hover{border-color:var(--y)}
-.btn.s{padding:9px 18px;font-size:.9rem}
-.btn[disabled]{opacity:.55;cursor:wait;transform:none}
-.ico{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:1rem;display:grid;place-items:center;transition:border-color .15s}
-.ico:hover{border-color:var(--y)}
-.hero{padding:84px 0 70px;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--y);margin-bottom:20px}
-.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y)}
-h1{font-size:clamp(2.6rem,6vw,4.8rem);font-weight:800;line-height:1.02;letter-spacing:-.04em}
-h1 em{font-style:normal;color:var(--y)}
-.lead{font-size:1.2rem;color:var(--mute);margin:22px 0 32px;max-width:480px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:30px}
-.chip{font-size:.85rem;font-weight:500;padding:7px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
-.stage{position:relative;padding:20px}
-.shard{position:absolute;background:var(--y);z-index:0}
-.shard.a{inset:0 22% 18% 0;clip-path:polygon(0 8%,62% 0,100% 38%,70% 100%,10% 84%)}
-.shard.b{right:0;bottom:0;width:38%;height:44%;background:var(--ink);opacity:.9;clip-path:polygon(24% 0,100% 20%,80% 100%,0 70%)}
-.stage img.shot{position:relative;z-index:1;width:100%;display:block;border-radius:var(--r);box-shadow:0 24px 60px #0007;transform:perspective(1000px) rotateY(-5deg) rotateX(2deg);transition:transform .4s}
-.stage:hover img.shot{transform:perspective(1000px) rotateY(0) rotateX(0)}
-.stage .av{position:absolute;z-index:2;left:-6px;bottom:-14px;width:84px;height:84px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 8px 24px #0005;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-section{padding:84px 0}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.2rem Montserrat;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:10px}
+nav a.l{font-weight:600;font-size:.95rem;color:var(--mute);text-decoration:none}nav a.l:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 1rem system-ui,sans-serif;padding:13px 24px;border-radius:14px;border:2px solid var(--ink);background:var(--bg2);color:var(--ink);cursor:pointer;text-decoration:none;box-shadow:0 4px 0 var(--sh);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--sh)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.btn.pri{background:var(--acc);color:#102016}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.sm{padding:8px 16px;font-size:.9rem}
+.btn[disabled]{opacity:.6;cursor:wait}
+.ico{width:42px;height:42px;padding:0;border-radius:12px}
+/* hero: the grey-box test arena */
+.hero{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--bg) 78%);padding:64px 0 0}
+.floor{position:absolute;left:-30%;right:-30%;bottom:0;height:62%;background:linear-gradient(var(--grid) 2px,transparent 2px) 0 0/100% 64px,linear-gradient(90deg,var(--grid) 2px,transparent 2px) 0 0/64px 100%,var(--floor);transform:perspective(520px) rotateX(62deg);transform-origin:50% 100%}
+.floor:after{content:"";position:absolute;inset:0;background:linear-gradient(var(--sky1),transparent 60%)}
+.hg{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:end;min-height:560px}
+.ht{align-self:center;padding-bottom:60px}
+h1{font-size:clamp(2.5rem,6.2vw,4.9rem);font-weight:900;text-shadow:0 4px 0 var(--sh)}
+.lead{font-size:1.2rem;max-width:30em;margin:22px 0 30px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.stage{position:relative;height:460px;align-self:end}
+.av{position:absolute;left:50%;bottom:64px;width:min(290px,70%);aspect-ratio:1;margin-left:calc(min(290px,70%)/-2);padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;will-change:transform}
+.av img{width:100%;height:100%;object-fit:cover;background:#7bd90f;clip-path:polygon(9% 13%,38% 0,78% 5%,100% 38%,93% 83%,58% 100%,13% 91%,0 50%);pointer-events:none}
+.shd{position:absolute;left:50%;bottom:48px;width:56%;height:26px;margin-left:-28%;border-radius:50%;background:#0005}
+.ball{position:absolute;right:2%;bottom:56px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#ff8a7a,var(--pop) 55%,#b81f14);border:4px solid #fff;box-shadow:0 8px 0 var(--sh)}
+.cube{position:absolute;right:6%;top:30px;width:96px;height:96px;background:repeating-linear-gradient(0deg,#4b5961 0 2px,transparent 2px 32px),repeating-linear-gradient(90deg,#4b5961 0 2px,transparent 2px 32px),#222a2f;border:2px solid #4b5961;box-shadow:12px 12px 0 var(--sh);transform:rotate(8deg)}
+.hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:.9rem;color:var(--mute);font-weight:600}
+section{padding:92px 0}
+h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:900}
+.sub{color:var(--mute);max-width:36em;margin:12px 0 44px}
+.tag{display:inline-block;font:700 .82rem system-ui,sans-serif;padding:3px 12px;border-radius:99px;background:var(--acc);color:#102016;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+.chips span{font-size:.85rem;font-weight:600;color:var(--mute);border:2px solid var(--line);border-radius:99px;padding:2px 12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+/* devlogs */
+.log{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;align-items:center;padding:28px 0;border-top:2px solid var(--line)}
+.log h3{font-size:2rem;font-weight:800;margin-bottom:10px}
+.log p{color:var(--mute);max-width:30em}
+.th{position:relative;border:2px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:8px 8px 0 var(--sh);transition:transform .2s}
+.th:hover{transform:translate(-3px,-3px) rotate(-.6deg)}
+.th img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.play{position:absolute;right:14px;bottom:14px;width:54px;height:54px;border-radius:50%;background:var(--pop);border:3px solid #fff}
+.play:after{content:"";position:absolute;left:21px;top:15px;border:11px solid transparent;border-left:17px solid #fff;border-right:0}
+.next{border:2px dashed var(--line);border-radius:18px;padding:30px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.next b{font:800 1.3rem Montserrat}.next p{color:var(--mute)}
+/* source */
 .alt{background:var(--bg2)}
-h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
-.sub{color:var(--mute);font-size:1.1rem;max-width:560px;margin-bottom:40px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:border-color .2s,transform .2s}
-.alt .card{background:var(--bg)}
-.card:hover{border-color:var(--y);transform:translateY(-3px)}
-.card .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--y);color:var(--on-y);font-weight:800;margin-bottom:16px}
-.card h3{font-size:1.1rem;margin-bottom:6px}
-.card p{color:var(--mute);font-size:.95rem}
-.buy{display:grid;grid-template-columns:1.1fr 1fr;border-radius:28px;overflow:hidden;border:1px solid var(--line)}
-.buy .l{padding:44px;background:var(--y);color:var(--on-y)}
-.buy .l h2{margin-bottom:6px}
-.buy .l ul{list-style:none;padding:0;margin-top:22px;display:grid;gap:10px}
-.buy .l li{display:flex;gap:10px;font-weight:600}
-.buy .l li:before{content:"✓";font-weight:800}
-.buy .r{padding:44px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--bg2)}
-.price{font-size:3.8rem;font-weight:800;letter-spacing:-.04em;line-height:1}
-.price small{font-size:1rem;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:6px}
-.note{font-size:.85rem;color:var(--mute)}
-.ok{display:none;color:var(--y);font-weight:700}
-details{border-bottom:1px solid var(--line);padding:20px 0}
-summary{cursor:pointer;font-weight:600;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary:after{content:"+";color:var(--y);font-size:1.4rem;line-height:1}
-details[open] summary:after{content:"–"}
-details p{color:var(--mute);margin-top:10px;max-width:640px}
-footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mute);font-size:.9rem}
-footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-/* payment modal + toast */
-.pm{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50;padding:20px;animation:fi .2s}
-.pm-b{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:34px;max-width:440px;width:100%;box-shadow:0 30px 80px #000a}
-.pm-b h3{font-size:1.5rem;letter-spacing:-.02em;margin:4px 0 10px}
-.pm-x{position:absolute;right:14px;top:12px;background:none;border:0;color:var(--mute);font-size:1.8rem;cursor:pointer;line-height:1}
-.pm-k{font-size:.8rem;font-weight:700;color:var(--y);letter-spacing:.04em;text-transform:uppercase}
-.pm-amt{font-size:2.6rem;font-weight:800;margin:6px 0 14px}.pm-amt span{font-size:1rem;color:var(--mute);margin-left:6px;font-weight:500}
-.pm-c{display:block;font-size:.85rem;color:var(--mute);margin:14px 0 8px}
-.pm-c input{width:100%;margin-top:6px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}
-.pm-c input:focus{outline:0;border-color:var(--y)}
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--bg);border:2px solid var(--ink);border-radius:24px;overflow:hidden;box-shadow:10px 10px 0 var(--sh);margin-bottom:34px}
+.prod .pi{position:relative;background:var(--sky1);min-height:300px}
+.prod .pi img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.prod .pb{padding:36px}
+.prod h3{font-size:2rem;font-weight:900;margin-bottom:10px}
+.prod ul{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:7px}
+.prod li{padding-left:28px;position:relative;font-size:.98rem}
+.prod li:before{content:"✓";position:absolute;left:0;color:var(--lk);font-weight:800}
+.price{font:900 2.8rem Montserrat;letter-spacing:-.04em}.price small{font:600 .95rem system-ui,sans-serif;color:var(--mute);margin-left:6px}
+.buy{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lnk{background:none;border:0;font:inherit;font-size:.9rem;font-weight:600;color:var(--lk);text-decoration:underline;cursor:pointer;margin-top:14px;padding:0;display:block}
+.own{margin-top:6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--acc) 22%,transparent);border:2px solid var(--acc);font-weight:600}
+.own .btn{margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.steps div{border-left:4px solid var(--acc);padding-left:16px}.steps b{font:800 1.1rem Montserrat;display:block}.steps p{color:var(--mute);font-size:.95rem}
+details{border-top:2px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:2px solid var(--line)}
+summary{font:700 1.1rem Montserrat;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--lk)}details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin-top:10px;max-width:40em}
+footer{border-top:2px solid var(--line);padding:34px 0;color:var(--mute);font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:860px){.hg,.log,.prod{grid-template-columns:1fr}.hg{min-height:0}.ht{padding-bottom:0}.stage{height:380px}.steps{grid-template-columns:1fr}nav a.l{display:none}section{padding:64px 0}.prod .pi{min-height:220px}.prod .pb{padding:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* PayGate modal + toasts (used by js/paygate.js) */
+.pm{position:fixed;inset:0;z-index:99;background:#000b;display:grid;place-items:center;padding:16px}
+.pm-b{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--bg2);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:28px;box-shadow:0 8px 0 var(--sh)}
+.pm-x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--ink);font-size:1.8rem;cursor:pointer;line-height:1}
+.pm-k{font-weight:700;font-size:.9rem;color:var(--lk)}
+.pm h3{font-size:1.45rem;font-weight:800;margin:4px 0 8px}
+.pm .by{color:var(--mute);font-size:.95rem;margin:6px 0 14px}
+.pm-amt{margin:8px 0 14px}.pm-amt b{font:900 2.6rem Montserrat}.pm-amt span{color:var(--mute);margin-left:6px}
+.pm-chips{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.chip{font:700 .95rem system-ui,sans-serif;padding:7px 16px;border-radius:99px;border:2px solid var(--line);background:none;color:var(--ink);cursor:pointer}.chip.on{background:var(--acc);color:#102016;border-color:var(--ink)}
+.pm-c{display:block;font-size:.85rem;color:var(--mute);margin:10px 0}
+.pm-c input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .pm-go{width:100%;margin-top:10px}
-.pm-s{font-size:.8rem;color:var(--mute);margin-top:16px}
-.pm-st{min-height:1.3em;margin-top:12px;font-size:.9rem;color:var(--mute)}.pm-st.bad{color:#ff6b5e}
-.by{color:var(--mute);margin-bottom:16px}
-.pm-spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--y);border-radius:50%;animation:sp 1s linear infinite;margin:18px 0}
-.pm-okc{width:64px;height:64px;border-radius:50%;background:var(--y);color:var(--on-y);display:grid;place-items:center;font-size:2rem;font-weight:800;margin-bottom:14px}
-.pm-row{display:flex;gap:10px;flex-wrap:wrap}
-.pm-t{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--y);color:var(--on-y);font-weight:600;padding:12px 20px;border-radius:999px;z-index:60;box-shadow:0 10px 30px #0006;transition:opacity .4s}.pm-t.out{opacity:0}
-@keyframes fi{from{opacity:0}}@keyframes sp{to{transform:rotate(360deg)}}
-@media(max-width:860px){.hero .wrap,.buy{grid-template-columns:1fr}nav a.l{display:none}.hero{padding-top:44px}.buy .l,.buy .r{padding:32px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pm p a.btn,.pm p button.btn{margin:4px 4px 0 0}
+.pm-s{font-size:.78rem;color:var(--mute);margin-top:14px}
+.pm-st{min-height:1.2em;font-size:.88rem;margin-top:10px;color:var(--mute)}.pm-st.bad{color:var(--err)}
+.pm-spin{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:16px 0}@keyframes sp{to{transform:rotate(360deg)}}
+.pm-ok{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#102016;font-size:2rem;font-weight:800;display:grid;place-items:center;margin-bottom:12px}
+.pm-t{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;z-index:120;transition:opacity .4s}.pm-t.out{opacity:0}
+.pm-fx{position:fixed;inset:0;pointer-events:none;z-index:110;overflow:hidden}.pm-fx i{position:absolute;top:-16px;left:var(--x);width:9px;height:14px;background:var(--c);animation:cf 2s var(--d) ease-in forwards}@keyframes cf{to{transform:translateY(105vh) rotate(var(--r))}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><nav>
-  <a class="brand" href="#top"><img src="assets/avatar.png" alt="PolyDev"><div>Poly<span>Dev</span></div></a>
+  <a class="brand" href="#top"><img src="assets/avatar.jpg" alt="" width="36" height="36">PolyDev</a>
   <span class="sp"></span>
-  <a class="l" href="#inside">What's inside</a><a class="l" href="#how">How it works</a><a class="l" href="#faq">FAQ</a>
-  <a class="btn p s" href="#buy">Get the source</a>
-  <button class="ico" id="theme" aria-label="Toggle theme" title="Toggle theme">◐</button>
+  <a class="l" href="#devlogs">Devlogs</a><a class="l" href="#source">Source code</a><a class="l" href="#faq">FAQ</a>
+  <a class="btn sm" id="yt" href="#" target="_blank" rel="noopener">YouTube</a>
+  <button class="btn ico" id="theme" type="button" aria-label="Switch light/dark theme" title="Switch theme">☀</button>
 </nav></div></header>
-
 <main id="top">
-<div class="hero"><div class="wrap">
-  <div>
-    <span class="eyebrow">Devlog project · Source code</span>
-    <h1>Active ragdoll,<br><em>ready to ship.</em></h1>
-    <p class="lead">The full project from my devlog: physics-driven movement, realistic falls and smooth recovery. Open it, learn from it, build on it.</p>
-    <div class="cta"><a class="btn p" href="#buy">Buy source code</a><a class="btn g" id="watch" target="_blank" rel="noopener" href="#">▶ Watch the devlog</a></div>
-    <div class="chips"><span class="chip">Physics movement</span><span class="chip">Falls &amp; recovery</span><span class="chip">Full project</span></div>
-  </div>
-  <div class="stage"><div class="shard a"></div><div class="shard b"></div>
-    <img class="shot" src="assets/devlog-thumbnail.png" alt="Active Ragdoll devlog: physics movement, falls and recovery" width="1920" height="1080">
-    <img class="av" src="assets/avatar.png" alt="" aria-hidden="true"></div>
-</div></div>
-
-<section id="inside" class="alt"><div class="wrap">
-  <h2>What's inside</h2><p class="sub">Everything you saw in the video, in one clean project.</p>
-  <div class="grid">
-    <div class="card"><div class="n">1</div><h3>Physics movement</h3><p>A character that walks with forces and joints instead of canned animation.</p></div>
-    <div class="card"><div class="n">2</div><h3>Falls &amp; knockdowns</h3><p>Reacts to hits and flying objects in a believable, tunable way.</p></div>
-    <div class="card"><div class="n">3</div><h3>Recovery system</h3><p>Regains balance and gets back on its feet after a fall.</p></div>
-    <div class="card"><div class="n">4</div><h3>Demo playground</h3><p>The prototype arena with balls and props to stress-test the ragdoll.</p></div>
-    <div class="card"><div class="n">5</div><h3>Easy to tweak</h3><p>Adjust strength, balance and stiffness to fit your game's feel.</p></div>
-    <div class="card"><div class="n">6</div><h3>Use it anywhere</h3><p>License for your own projects, personal or commercial.</p></div>
-  </div>
-</div></section>
-
-<section id="how"><div class="wrap">
-  <h2>How it works</h2><p class="sub">No account, no sign-up. Pay and get your files.</p>
-  <div class="grid">
-    <div class="card"><div class="n">1</div><h3>Choose how to pay</h3><p>Card, Apple Pay, Google Pay, or crypto (BTC, ETH, USDT, USDC, SOL and more).</p></div>
-    <div class="card"><div class="n">2</div><h3>Pay on PayGate</h3><p>You're sent to a secure PayGate checkout page. Your details never touch this site.</p></div>
-    <div class="card"><div class="n">3</div><h3>Download the project</h3><p>This page detects the payment automatically and unlocks your download.</p></div>
-  </div>
-</div></section>
-
-<section id="buy" class="alt"><div class="wrap">
-  <div class="buy">
-    <div class="l"><h2 id="pname">Active Ragdoll</h2><p style="font-weight:500">Complete project source code</p>
-      <ul><li>Full project files</li><li>Movement, fall &amp; recovery scripts</li><li>Demo scene from the devlog</li><li>Use in your own games</li></ul></div>
-    <div class="r">
-      <div class="price" id="price">$—</div>
-      <span class="note">One-time payment · No account needed</span>
-      <button class="btn p" id="buyBtn" type="button">Buy now</button>
-      <a class="btn p" id="dlBtn" style="display:none" target="_blank" rel="noopener" href="#">⬇ Download source</a>
-      <div class="ok" id="okMsg">✓ Purchased on this device. Thank you!</div>
-      <button class="btn g s" id="recheck" type="button" style="align-self:flex-start">Already paid? Check payment</button>
+<div class="hero">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="wrap hg">
+    <div class="ht">
+      <h1>I make game characters fall over on purpose.</h1>
+      <p class="lead">I'm PolyDev. I build physics-driven game prototypes, show the process in devlogs on YouTube, and sell the source code so you can build on it.</p>
+      <div class="cta"><a class="btn pri" href="#devlogs">Watch the devlogs</a><a class="btn" href="#source">Get the source code</a></div>
     </div>
+    <div class="stage" id="stage">
+      <div class="cube" aria-hidden="true"></div>
+      <div class="shd" aria-hidden="true"></div>
+      <div class="ball" aria-hidden="true"></div>
+      <button class="av" id="av" type="button" aria-label="Poke PolyDev: he falls and gets back up"><img src="data:image/jpeg;base64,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" alt="PolyDev, a low-poly character in a black cap" width="280" height="280"></button>
+      <p class="hint" id="hint">Poke him. He always gets back up.</p>
+    </div>
+  </div>
+</div>
+
+<section id="devlogs"><div class="wrap">
+  <h2>Devlogs</h2>
+  <p class="sub">Every devlog is a real project: I build it on camera, then package the full source so you can open it and run it yourself.</p>
+  <div id="logs"></div>
+</div></section>
+
+<section id="source" class="alt"><div class="wrap">
+  <h2>Source code</h2>
+  <p class="sub">One-time payment, no account. You get the complete project from the video and can use it in your own games.</p>
+  <div id="shop"></div>
+  <div class="steps">
+    <div><b>Pick card or crypto</b><p>Card, Apple Pay, Google Pay, or BTC, ETH, USDT, USDC, SOL, LTC, XMR and more.</p></div>
+    <div><b>Pay on PayGate</b><p>A secure checkout opens in a new tab. Your payment details never touch this site.</p></div>
+    <div><b>Download</b><p>Keep this page open. It detects your payment and unlocks the download.</p></div>
   </div>
 </div></section>
 
 <section id="faq"><div class="wrap">
   <h2>FAQ</h2><p class="sub"></p>
-  <details><summary>How do I receive the source code?</summary><p>As soon as PayGate confirms your payment, the download button appears on this page. Keep the page open, or use "Already paid?" on the same device later.</p></details>
-  <details><summary>Which engine does it use?</summary><p>The same one shown in the devlog. Check the video for the exact engine and version.</p></details>
-  <details><summary>Can I use it in commercial games?</summary><p>Yes, in your own projects. Reselling or redistributing the source itself isn't allowed.</p></details>
-  <details><summary>My payment isn't detected.</summary><p>Blockchain and card confirmations can take a few minutes. Press "Already paid?" after a bit; if it still fails, message me on YouTube with your order details.</p></details>
+  <details><summary>How do I receive the source code?</summary><p>When PayGate confirms your payment, the download button appears in the product card. Keep the page open, or press "Already paid? Check payment" later on the same device and browser.</p></details>
+  <details><summary>Which engine is it for?</summary><p>The engine and version are shown in the devlog video. Watch it before buying to see exactly what you get.</p></details>
+  <details><summary>Can I use it in commercial games?</summary><p>Yes, in your own projects. Reselling or redistributing the source code itself is not allowed.</p></details>
+  <details><summary>My payment is not detected.</summary><p>Card and blockchain confirmations can take a few minutes. Press "Already paid? Check payment" after a bit. If it still fails, email me at <a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> with your payment details and I will sort it out.</p></details>
 </div></section>
 </main>
+<footer><div class="wrap"><span>© <span id="yr"></span> PolyDev</span><span><a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> · <a id="ch" href="#" target="_blank" rel="noopener">YouTube ↗</a></span></div></footer>
 
-<footer><div class="wrap"><span>© <span id="yr"></span> PolyDev</span><a id="ch" href="#" target="_blank" rel="noopener">YouTube channel ↗</a></div></footer>
-
+<script src="js/paygate.js"></script>
 <script>
 (()=>{
-const P=window.POLYDEV,CFG=P.pay,$=i=>document.getElementById(i),root=document.documentElement;
+const P=POLYDEV,$=s=>document.querySelector(s),root=document.documentElement;
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const usd=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
+$('#yt').href=$('#ch').href=P.channel;$('#yr').textContent=new Date().getFullYear();
+const tb=$('#theme'),ic=()=>tb.textContent=root.dataset.theme==='dark'?'☀':'☾';ic();
+tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;ic();try{localStorage.setItem('pd-theme',t)}catch{}};
 
-/* ---------- theme ---------- */
-let sv=null;try{sv=localStorage.getItem('pd-theme')}catch{}
-const setTheme=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem('pd-theme',t)}catch{}};
-setTheme(sv||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
-$('theme').onclick=()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');
-$('yr').textContent=new Date().getFullYear();$('watch').href=P.videoUrl;$('ch').href=P.channelUrl;
-$('pname').textContent=P.product.name;$('price').innerHTML=usd(P.product.price)+'<small>'+E(CFG.currency)+'</small>';
-
-/* ---------- PayGate logic (same flow as RecompWatch) ---------- */
-const wallets=()=>Object.fromEntries(Object.entries(CFG.wallets).map(([k,v])=>[k,String(v||'').trim()]).filter(x=>x[1]));
-const cardWallet=()=>String(CFG.cardWallet||CFG.wallets.evm||'').trim();
-const cryptoReady=()=>Object.keys(wallets()).length>0;
-const ready=()=>cryptoReady()||!!cardWallet();
-const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>b.toString(16).padStart(2,'0')).join('');
-const load=()=>{try{return JSON.parse(localStorage.getItem('pd-orders')||'[]')}catch{return[]}};
-const store=a=>{try{localStorage.setItem('pd-orders',JSON.stringify(a.slice(-60)))}catch{}};
-const upd=o=>{const a=load(),i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);store(a)};
-const isPaid=()=>load().some(o=>o.ref===P.product.ref&&o.paid);
-const nice=e=>/failed to fetch|networkerror|load failed|cors/i.test(e.message)?'Your browser could not reach PayGate (offline or blocked). Please try again.':e.message;
-
-async function create(mode,email){
-  if(!ready())throw new Error('Payments are not switched on yet.');
-  const a=Math.round(P.product.price*100)/100;
-  if(!(a>=CFG.minAmount))throw new Error('Minimum is '+usd(CFG.minAmount)+'.');
-  if(!/^https?:$/.test(location.protocol))throw new Error('Open the site from its https:// address (GitHub Pages): PayGate needs a real callback URL.');
-  const id=P.product.ref+'-'+Date.now().toString(36)+rnd();
-  const cb=new URL(location.href);cb.search='';cb.hash='';cb.searchParams.set('order',id);
-  if(mode==='card'){
-    const cw=cardWallet();if(!cw)throw new Error('Card payments are not switched on yet.');
-    if(!/^\S+@\S+\.\S+$/.test(email||''))throw new Error('Please enter a valid email for the card checkout.');
-    const rc=await fetch(`https://${CFG.apiHost}/control/wallet.php?address=${encodeURIComponent(cw)}&callback=${encodeURIComponent(cb.href)}`);
-    let jc;try{jc=await rc.json()}catch{throw new Error('PayGate answered with something unexpected (HTTP '+rc.status+').')}
-    if(!jc.address_in)throw new Error(jc.error||jc.message||'PayGate refused the card request.');
-    const url=`https://${CFG.checkoutHost}/pay.php?address=${jc.address_in}&amount=${a}&provider=hosted&email=${encodeURIComponent(email)}&currency=${encodeURIComponent(CFG.currency)}`;
-    const o={id,ref:P.product.ref,amount:a,ipn:jc.ipn_token||'',url,t:Date.now(),paid:false,mode:'card'};upd(o);return o;
-  }
-  if(!cryptoReady())throw new Error('Crypto payments are not switched on yet.');
-  const r=await fetch(`https://${CFG.apiHost}/crypto/multi-hosted-wallet.php`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-    body:JSON.stringify({...wallets(),fiat_amount:a,fiat_currency:CFG.currency,callback:cb.href})});
-  let j;try{j=await r.json()}catch{throw new Error('PayGate answered with something unexpected (HTTP '+r.status+').')}
-  if(!j.payment_token)throw new Error(j.error||j.message||'PayGate refused the request.');
-  const q=encodeURIComponent,bg=root.getAttribute('data-theme')==='light'?'#ffffff':'#0b0b0c';
-  const url=`https://${CFG.checkoutHost}/crypto/hosted.php?payment_token=${j.payment_token}&add_fees=${CFG.addFees?1:0}&theme=${q(CFG.theme)}&button=${q(CFG.theme)}&background=${q(bg)}`;
-  const o={id,ref:P.product.ref,amount:a,ipn:j.ipn_token||'',url,t:Date.now(),paid:false};upd(o);return o;
+/* ---------- devlogs + shop ---------- */
+function buyBlock(ref,p){
+  if(RWPay.isPaid(ref))return `<div class="own">✓ Purchased on this device. Thank you!${p.delivery?`<br><a class="btn pri" href="${E(p.delivery)}" target="_blank" rel="noopener">⬇ Download source</a>`:`<br><span style="font-weight:500">Email polydevbit@protonmail.com and I'll send you the files.</span>`}</div>`;
+  return `<div class="buy"><div class="price">${usd(p.price)}<small>${E(RWPay.cfg.currency)} · one-time</small></div><button class="btn pri" type="button" data-buy="${E(ref)}">Buy source code</button></div>
+    <button class="lnk" type="button" data-chk="${E(ref)}">${RWPay.pending(ref)?'Payment started? Check it now':'Already paid? Check payment'}</button>`;
 }
-async function check(o){
-  if(!o.ipn)return false;
-  if(o.mode==='card'){
-    const j=await fetch(`https://${CFG.apiHost}/control/payment-status.php?ipn_token=${encodeURIComponent(o.ipn)}`).then(r=>r.json()).catch(()=>null);
-    if(!j||String(j.status||'').toLowerCase()!=='paid')return false;
-    o.paid=true;o.coin='card';o.tx=j.txid_in||'';upd(o);return true;
-  }
-  const hit=await Promise.all(CFG.statusCoins.map(c=>fetch(`https://${CFG.apiHost}/crypto/payment-status.php?ipn_token=${o.ipn}&ticker=${encodeURIComponent(c)}`).then(r=>r.json()).then(j=>String(j.status||'').toLowerCase()==='paid'?j:null).catch(()=>null)));
-  const j=hit.find(Boolean);if(!j)return false;
-  o.paid=true;o.coin=j.coin||'';o.tx=j.txid_in||'';upd(o);return true;
+function render(){
+  $('#logs').innerHTML=P.devlogs.map(d=>{const p=P.products[d.product];return `<article class="log">
+    <a class="th" href="${E(d.url||P.channel)}" target="_blank" rel="noopener" aria-label="Watch Devlog #${d.n} on YouTube"><img src="${E(d.img)}" alt="Devlog #${d.n}: ${E(d.title)}" loading="lazy"><i class="play"></i></a>
+    <div><span class="tag">Devlog #${d.n}</span><h3>${E(d.title)}</h3><p>${E(d.desc)}</p>
+    <div class="chips">${(d.tags||[]).map(t=>`<span>${E(t)}</span>`).join('')}</div>
+    <div class="row"><a class="btn" href="${E(d.url||P.channel)}" target="_blank" rel="noopener">▶ Watch on YouTube</a>${p?`<a class="btn pri" href="#p-${E(d.product)}">Get the source · ${usd(p.price)}</a>`:''}</div></div></article>`}).join('')
+    +`<div class="next"><div><b>Devlog #${P.devlogs.length} is in the works</b><p>Subscribe so you do not miss it.</p></div><a class="btn" href="${E(P.channel)}" target="_blank" rel="noopener">Subscribe</a></div>`;
+  $('#shop').innerHTML=Object.entries(P.products).map(([ref,p])=>`<article class="prod" id="p-${E(ref)}">
+    <div class="pi"><img src="${E(p.img)}" alt="${E(p.name)} preview" loading="lazy"></div>
+    <div class="pb"><span class="tag">Full project</span><h3>${E(p.name)}</h3><p style="color:var(--mute)">${E(p.blurb)}</p>
+    <ul>${p.features.map(f=>`<li>${E(f)}</li>`).join('')}</ul>${buyBlock(ref,p)}</div></article>`).join('');
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-buy]');
+  if(b){const ref=b.dataset.buy,p=P.products[ref];RWPay.open({ref,title:p.name+' source code',price:p.price,note:'One-time payment. The full project, yours to use in your own games.',onPaid:render})}
+  const c=e.target.closest('[data-chk]');
+  if(c)RWPay.recheck(c.dataset.chk).then(ok=>ok&&render());
+});
+render();
+if(location.hash.startsWith('#p-'))setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),50);
 
-/* ---------- UI ---------- */
-let M=null,T=null;
-const onKey=e=>{if(e.key==='Escape')close()};
-function close(){clearInterval(T);T=null;if(M){M.remove();M=null}document.removeEventListener('keydown',onKey)}
-function modal(html){close();M=document.createElement('div');M.className='pm';M.innerHTML=`<div class="pm-b" role="dialog" aria-modal="true"><button class="pm-x" aria-label="Close">×</button>${html}</div>`;
-  M.addEventListener('click',e=>{if(e.target===M||e.target.closest('.pm-x'))close()});document.body.appendChild(M);document.addEventListener('keydown',onKey);return M}
-function toast(t){const d=document.createElement('div');d.className='pm-t';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),2600);setTimeout(()=>d.remove(),3100)}
-function refreshBuy(){const paid=isPaid();$('okMsg').style.display=paid?'block':'none';$('buyBtn').style.display=paid?'none':'';$('recheck').style.display=paid?'none':'';
-  const d=$('dlBtn');if(paid&&P.deliveryUrl){d.href=P.deliveryUrl;d.style.display=''}else d.style.display='none'}
-
-function openPay(){
-  if(!ready()){modal(`<div class="pm-k">Almost there</div><h3>${E(P.product.name)}</h3><p class="by">Payments aren't switched on yet. The site owner needs to paste a wallet address into the config block in <code>index.html</code>.</p>`);return}
-  const m=modal(`<div class="pm-k">Source code</div><h3>${E(P.product.name)}</h3>
-    <div class="pm-amt">${usd(P.product.price)}<span>${E(CFG.currency)}</span></div>
-    ${cardWallet()?`<label class="pm-c">Email (for your card receipt)<input class="pm-em" type="email" autocomplete="email" placeholder="you@example.com"></label><button type="button" class="btn p pm-go pm-card">💳 Pay with card / Apple Pay / Google Pay</button>`:''}
-    ${cryptoReady()?`<button type="button" class="btn ${cardWallet()?'g':'p'} pm-go pm-cr">🪙 Pay with crypto</button>`:''}
-    <p class="pm-s">No account, no KYC. Card, Apple Pay or Google Pay, or crypto: BTC, ETH, USDT, USDC, SOL, LTC, XMR and more.</p><div class="pm-st" aria-live="polite"></div>`);
-  const em=m.querySelector('.pm-em'),st=m.querySelector('.pm-st'),btns=[...m.querySelectorAll('.pm-go')];
-  const start=async(mode,btn)=>{
-    const label=btn.textContent;
-    if(mode==='card'&&!/^\S+@\S+\.\S+$/.test((em.value||'').trim())){st.className='pm-st bad';st.textContent='Enter your email first (PayGate needs it for the card receipt).';em.focus();return}
-    const tab=window.open('','_blank');
-    btns.forEach(b=>b.disabled=true);btn.textContent='Creating your checkout…';st.className='pm-st';st.textContent='';
-    try{const ord=await create(mode,em?em.value.trim():'');if(tab){tab.opener=null;tab.location.href=ord.url}wait(m,ord)}
-    catch(e){if(tab)tab.close();btns.forEach(b=>b.disabled=false);btn.textContent=label;st.className='pm-st bad';st.textContent=nice(e)}
-  };
-  m.querySelectorAll('.pm-card').forEach(b=>b.onclick=()=>start('card',b));
-  m.querySelectorAll('.pm-cr').forEach(b=>b.onclick=()=>start('crypto',b));
+/* ---------- hero: damped spring (active-ragdoll idea). Runs only while moving. ---------- */
+const av=$('#av'),hint=$('#hint');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)hint.textContent='';
+else{
+  let a=0,w=0,x=0,vx=0,last=0,run=0,falls=0,down=0,lastHit=0,streak=0;
+  const tick=t=>{const dt=Math.min(.033,(t-last)/1000);last=t;
+    w+=(-40*a-3.4*w)*dt;a+=w*dt;vx+=(-40*x-3.4*vx)*dt;x+=vx*dt;
+    if(!down&&Math.abs(a)>62){down=1;falls++;hint.textContent=falls===1?'Knockdown! Watch him recover.':'Knockdowns: '+falls}
+    if(down&&Math.abs(a)<10)down=0;
+    if(Math.abs(a)+Math.abs(w)+Math.abs(x)+Math.abs(vx)<.4){a=w=x=vx=0;av.style.transform='';run=0;return}
+    av.style.transform=`translateX(${x}px) rotate(${a}deg)`;requestAnimationFrame(tick)};
+  const kick=()=>{if(!run){run=1;last=performance.now();requestAnimationFrame(tick)}};
+  av.addEventListener('pointerdown',e=>{const n=performance.now();streak=n-lastHit<900?streak+1:0;lastHit=n;
+    const r=av.getBoundingClientRect(),d=e.clientX<r.left+r.width/2?1:-1,f=320+streak*140;w+=d*f;vx+=d*f*.35;kick()});
+  w=-420;kick();   /* he stumbles in on page load */
 }
-function wait(m,ord){
-  const box=m.querySelector('.pm-b');
-  box.innerHTML=`<button class="pm-x" aria-label="Close">×</button><div class="pm-k">${usd(ord.amount)} ${E(CFG.currency)}</div><h3>Complete the payment in the PayGate tab</h3>
-    <div class="pm-spin"></div><p class="by">Finish paying in the PayGate tab (for crypto, send the exact amount) and keep this window open. We'll notice when it lands.</p>
-    <div class="pm-row"><a class="btn g s" href="${E(ord.url)}" target="_blank" rel="noopener">Re-open checkout ↗</a><button type="button" class="btn p s pm-chk">I've paid, check now</button></div><div class="pm-st" aria-live="polite"></div>`;
-  const st=box.querySelector('.pm-st');let n=0,busy=false;
-  const run=async manual=>{if(busy)return;busy=true;if(manual){st.className='pm-st';st.textContent='Checking…'}
-    const ok=await check(ord);busy=false;
-    if(ok)return done(m);
-    if(manual)st.textContent='Not seen yet. Confirmations can take a few minutes.';
-    if(++n>40)clearInterval(T)};
-  box.querySelector('.pm-chk').onclick=()=>run(true);
-  clearInterval(T);T=setInterval(()=>run(false),30000);run(false);
-}
-function done(m){clearInterval(T);refreshBuy();
-  const link=P.deliveryUrl?`<a class="btn p" href="${E(P.deliveryUrl)}" target="_blank" rel="noopener">⬇ Download source</a>`:`<p class="by">Payment confirmed. Message me on YouTube to receive your files.</p>`;
-  m.querySelector('.pm-b').innerHTML=`<button class="pm-x" aria-label="Close">×</button><div class="pm-okc">✓</div><h3>Payment received. Thank you!</h3><p class="by">Your support keeps the devlogs coming.</p><div class="pm-row">${link}<button type="button" class="btn g pm-fin">Close</button></div>`;
-  m.querySelector('.pm-fin').onclick=close}
-
-async function recheck(){
-  const o=load().filter(x=>x.ref===P.product.ref&&!x.paid).pop();
-  if(!o){toast('No pending payment found on this device.');return}
-  toast('Checking…');const ok=await check(o);
-  if(ok){refreshBuy();toast('✓ Payment found!')}else toast('Not seen yet. It can take a few minutes.')}
-
-$('buyBtn').onclick=openPay;$('recheck').onclick=recheck;refreshBuy();
-/* returning from PayGate with ?order=… */
-const oid=new URLSearchParams(location.search).get('order');
-if(oid){history.replaceState(null,'',location.pathname);const o=load().find(x=>x.id===oid);
-  if(o&&!o.paid){const m=modal('');wait(m,o)}else if(!o)toast('Order not found on this device.')}
 })();
 </script>
 </body>
