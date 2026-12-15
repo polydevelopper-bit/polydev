@@ -2,7 +2,7 @@
    Every payment on the site (project donations, paid files) goes through the one worker address below. */
 (()=>{
 const CFG=window.RW_PAY={
-  apiHost:'dry-morning-3c35.cantoosimen5.workers.dev/',   // <- your Cloudflare worker address, no https://
+  apiHost:'dry-morning-3c35.cantoosimen5.workers.dev',   // <- your Cloudflare worker address, no https://
   currency:'USD', presets:[3,5,10,25], minAmount:1
 };
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
