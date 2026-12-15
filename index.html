@@ -117,7 +117,7 @@ footer{border-top:2px solid var(--line);padding:34px 0;color:var(--mute);font-si
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.hg,.log,.prod{grid-template-columns:1fr}.hg{min-height:0}.ht{padding-bottom:0}.stage{height:380px}.steps{grid-template-columns:1fr}nav a.l{display:none}section{padding:64px 0}.prod .pi{min-height:220px}.prod .pb{padding:26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-/* PayGate modal + toasts (used by js/paygate.js) */
+/* payment modal + toasts (js/pay.js) */
 .pm{position:fixed;inset:0;z-index:99;background:#000b;display:grid;place-items:center;padding:16px}
 .pm-b{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--bg2);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:28px;box-shadow:0 8px 0 var(--sh)}
 .pm-x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--ink);font-size:1.8rem;cursor:pointer;line-height:1}
@@ -179,23 +179,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <p class="sub">One-time payment, no account. You get the complete project from the video and can use it in your own games.</p>
   <div id="shop"></div>
   <div class="steps">
-    <div><b>Pick card or crypto</b><p>Card, Apple Pay, Google Pay, or BTC, ETH, USDT, USDC, SOL, LTC, XMR and more.</p></div>
-    <div><b>Pay on PayGate</b><p>A secure checkout opens in a new tab. Your payment details never touch this site.</p></div>
+    <div><b>Choose how to pay</b><p>Card, Apple Pay or Google Pay.</p></div>
+    <div><b>Pay securely</b><p>A secure checkout opens in a new tab. Your payment details never touch this site.</p></div>
     <div><b>Download</b><p>Keep this page open. It detects your payment and unlocks the download.</p></div>
   </div>
 </div></section>
 
 <section id="faq"><div class="wrap">
   <h2>FAQ</h2><p class="sub"></p>
-  <details><summary>How do I receive the source code?</summary><p>When PayGate confirms your payment, the download button appears in the product card. Keep the page open, or press "Already paid? Check payment" later on the same device and browser.</p></details>
+  <details><summary>How do I receive the source code?</summary><p>When your payment is confirmed, the download button appears in the product card. Keep the page open, or press "Already paid? Check payment" later on the same device and browser.</p></details>
   <details><summary>Which engine is it for?</summary><p>The engine and version are shown in the devlog video. Watch it before buying to see exactly what you get.</p></details>
   <details><summary>Can I use it in commercial games?</summary><p>Yes, in your own projects. Reselling or redistributing the source code itself is not allowed.</p></details>
-  <details><summary>My payment is not detected.</summary><p>Card and blockchain confirmations can take a few minutes. Press "Already paid? Check payment" after a bit. If it still fails, email me at <a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> with your payment details and I will sort it out.</p></details>
+  <details><summary>My payment is not detected.</summary><p>Card payments can take a minute or two to confirm. Press "Already paid? Check payment" after a bit. If it still fails, email me at <a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> with your payment details and I will sort it out.</p></details>
 </div></section>
 </main>
 <footer><div class="wrap"><span>© <span id="yr"></span> PolyDev</span><span><a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> · <a id="ch" href="#" target="_blank" rel="noopener">YouTube ↗</a></span></div></footer>
 
-<script src="js/paygate.js"></script>
+<script src="js/pay.js"></script>
 <script>
 (()=>{
 const P=POLYDEV,$=s=>document.querySelector(s),root=document.documentElement;

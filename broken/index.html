@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Checkout hiccup — PolyDev</title>
+<meta name="description" content="The checkout had a problem. Here is what to do next.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
+<style>
+:root{--bg:#062a30;--bg2:#0a3a41;--sky1:#0d6470;--floor:#0b3f47;--grid:#1f737b;--ink:#effffc;--mute:#9cc7c4;--line:#1a5159;--acc:#d6f21a;--lk:#d6f21a;--sh:#021417;--pop:#ff4d3d}
+[data-theme=light]{--bg:#effcfb;--bg2:#fff;--sky1:#35cbc8;--floor:#fbffff;--grid:#b4dcdb;--ink:#0a2a30;--mute:#446a6a;--line:#bfe4e0;--lk:#2a7300;--sh:#0a2a30}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 1.05rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2{font-family:Montserrat,sans-serif;letter-spacing:-.03em;line-height:1.06}
+:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.wrap{max-width:1120px;margin:auto;padding:0 24px;width:100%}
+header{border-bottom:2px solid var(--line);background:var(--bg)}
+nav{display:flex;align-items:center;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.2rem Montserrat;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 1rem system-ui,sans-serif;padding:13px 24px;border-radius:14px;border:2px solid var(--ink);background:var(--bg2);color:var(--ink);cursor:pointer;text-decoration:none;box-shadow:0 4px 0 var(--sh);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--sh)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.btn.pri{background:var(--acc);color:#102016}
+main{flex:1;position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--bg) 78%);display:grid;align-items:center;padding:56px 0 72px}
+.floor{position:absolute;left:-30%;right:-30%;bottom:0;height:55%;background:linear-gradient(var(--grid) 2px,transparent 2px) 0 0/100% 64px,linear-gradient(90deg,var(--grid) 2px,transparent 2px) 0 0/64px 100%,var(--floor);transform:perspective(520px) rotateX(62deg);transform-origin:50% 100%}
+.floor:after{content:"";position:absolute;inset:0;background:linear-gradient(var(--sky1),transparent 60%)}
+.box{position:relative;max-width:640px}
+.tag{display:inline-block;font-weight:800;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:var(--pop);color:#fff;border:2px solid var(--ink);margin-bottom:18px}
+h1{font-size:clamp(2.3rem,6vw,4.2rem);font-weight:900;text-shadow:0 4px 0 var(--sh)}
+.lead{font-size:1.18rem;margin:20px 0 26px;max-width:32em}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:34px}
+.card{background:var(--bg2);border:2px solid var(--ink);border-radius:18px;padding:22px 24px;box-shadow:0 6px 0 var(--sh)}
+.card h2{font-size:1.15rem;margin-bottom:10px}
+.card ul{list-style:none;padding:0;display:grid;gap:9px}
+.card li{padding-left:26px;position:relative;color:var(--mute);font-size:.98rem}
+.card li b{color:var(--ink)}
+.card li:before{content:"→";position:absolute;left:0;color:var(--lk);font-weight:800}
+footer{border-top:2px solid var(--line);padding:26px 0;color:var(--mute);font-size:.95rem;background:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="../"><img src="../assets/avatar.jpg" alt="" width="36" height="36">PolyDev</a></nav></div></header>
+<main>
+  <div class="floor" aria-hidden="true"></div>
+  <div class="wrap"><div class="box">
+    <span class="tag">Checkout error</span>
+    <h1>Well, that went sideways.</h1>
+    <p class="lead">Even an active ragdoll falls over sometimes. The checkout didn't load properly, so your payment didn't go through from this page. Nothing is wrong on your side.</p>
+    <div class="cta">
+      <a class="btn pri" href="../#source">Try again</a>
+      <a class="btn" href="mailto:polydevbit@protonmail.com?subject=Checkout%20problem">Email me</a>
+    </div>
+    <div class="card">
+      <h2>What to do</h2>
+      <ul>
+        <li><b>Try again.</b> Go back to the shop and press the buy button once more. Most hiccups clear up in a minute.</li>
+        <li><b>Try another browser or device</b> if it keeps failing. Pop-up blockers can also stop the checkout tab from opening, so allow pop-ups for this site.</li>
+        <li><b>Already paid and nothing unlocked?</b> Open the shop on the same device and browser and press "Already paid? Check payment". Confirmations can take a minute or two.</li>
+        <li><b>Still stuck?</b> Email <a href="mailto:polydevbit@protonmail.com?subject=Checkout%20problem">polydevbit@protonmail.com</a> with the email you used at checkout and the time of your attempt. I'll sort it out and send you the files if you've paid.</li>
+      </ul>
+    </div>
+  </div></div>
+</main>
+<footer><div class="wrap"><span>© <span id="yr"></span> PolyDev</span><span><a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a></span></div></footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
+</body>
+</html>
