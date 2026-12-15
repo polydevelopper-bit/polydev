@@ -14,6 +14,7 @@ const store=a=>{try{localStorage.setItem('rw-orders',JSON.stringify(a.slice(-60)
 const upd=o=>{const a=load(),i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);store(a)};
 const isPaid=ref=>load().some(o=>o.ref===ref&&o.paid);
 const pending=ref=>load().some(o=>o.ref===ref&&!o.paid&&Date.now()-o.t<864e5*3);
+const down=m=>Object.assign(new Error(m),{down:true});   // processor/network problem → shows the help link
 const GENERIC='The checkout could not be created. Please try again in a moment.';
 const nice=e=>/failed to fetch|networkerror|load failed|cors/i.test(e.message)?'Could not reach the payment server (offline or blocked). Please try again.':e.message;
 
@@ -25,9 +26,9 @@ async function create(ref,amount,email){
   if(!/^\S+@\S+\.\S+$/.test(email||''))throw new Error('Please enter a valid email for your receipt.');
   const id=ref+'-'+Date.now().toString(36)+rnd();                 // unique per order
   const cb=new URL('index.html',location.href);cb.search='';cb.hash='';cb.searchParams.set('order',id);
-  const rc=await fetch(`https://${CFG.apiHost}/control/wallet.php?callback=${encodeURIComponent(cb.href)}`);
-  let jc;try{jc=await rc.json()}catch{console.debug('[pay] bad response',rc.status);throw new Error(GENERIC)}
-  if(!jc.address_in){console.debug('[pay] refused',jc);throw new Error(GENERIC)}
+  let rc;try{rc=await fetch(`https://${CFG.apiHost}/control/wallet.php?callback=${encodeURIComponent(cb.href)}`)}catch{throw down('Could not reach the payment server. Please try again in a few minutes.')}
+  let jc;try{jc=await rc.json()}catch{console.debug('[pay] bad response',rc.status);throw down(GENERIC)}
+  if(!jc.address_in){console.debug('[pay] refused',jc);throw down(GENERIC)}
   const url=`https://${CFG.apiHost}/pay.php?address=${encodeURIComponent(jc.address_in)}&amount=${a}&provider=hosted&email=${encodeURIComponent(email)}&currency=${encodeURIComponent(CFG.currency)}`;
   const o={id,ref,amount:a,ipn:jc.ipn_token||'',url,t:Date.now(),paid:false,mode:'card'};upd(o);return o;
 }
@@ -71,7 +72,7 @@ function open(o){
       const ord=await create(o.ref,amt,em.value.trim());
       if(tab){tab.opener=null;tab.location.href=ord.url}
       wait(m,ord,o);
-    }catch(e){if(tab)tab.close();btn.disabled=false;btn.innerHTML=label;st.className='pm-st bad';st.innerHTML=E(nice(e))+' <a href="broken/">Need help?</a>'}
+    }catch(e){if(tab)tab.close();btn.disabled=false;btn.innerHTML=label;st.className='pm-st bad';st.innerHTML=E(nice(e))+(e.down?' <a href="broken/">More info</a>':'')}
   };
 }
 function wait(m,ord,o){
