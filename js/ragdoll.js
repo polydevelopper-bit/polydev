@@ -39,6 +39,7 @@
     const sc = u / 27;                               /* tuning is done at u = 27 px */
     const w = { W, H, ground, u, hitMax: 0, dt: DT, iter: 10, maxSteps: 8, lowFx: false, awakeT: 0, errT: 0, tangles: 0, falls: 0, state: 'down', s: 0, downT: 0, hitFlag: 0, hitMax: 0, face: 1, asleep: false, calm: 0, held: null, time: 0, streak: 0, lastPoke: -9 };
     w.anchorX = clamp(W * 0.42, u * 3, W - u * 3);
+    w.K = 320; w.C = 34; w.damp = .996;   /* muscle stiffness / damping / air drag */
 
     w.P = NAMES.map(n => {
       const p = { n, tx: POSE[n][0], ty: POSE[n][1], x: 0, y: 0, px: 0, py: 0 };
@@ -55,7 +56,7 @@
     });
 
     w.ball = { kind: 'ball', x: 0, y: 0, vx: 0, vy: 0, r: clamp(1.35 * u, 22, 40), m: 4, e: .58, rot: 0, w: 0, held: 0 };
-    w.crate = { kind: 'crate', x: 0, y: 0, vx: 0, vy: 0, r: 1.7 * u, m: 10, e: .12, rot: .14, w: 0, held: 0 };
+    w.crate = { kind: 'crate', x: 0, y: 0, vx: 0, vy: 0, r: 1.7 * u, m: 10, e: .12, rot: 0, w: 0, held: 0, fixed: 1 };   /* fixed: a static box floating in the air, never moves */
     w.props = [w.ball, w.crate];
 
     /* ---- reset: ragdoll drops in, props rest on the floor ---- */
@@ -74,7 +75,7 @@
       const pg = ground + u * .25;
       w.ball.held = w.crate.held = 0;
       w.ball.x = clamp(W * .78, w.ball.r + 6, W - w.ball.r - 6); w.ball.y = pg - w.ball.r; w.ball.vx = w.ball.vy = w.ball.w = 0;
-      w.crate.x = clamp(W * .86, w.crate.r + 6, W - w.crate.r - 6); w.crate.y = pg - w.crate.r; w.crate.vx = w.crate.vy = w.crate.w = 0; w.crate.rot = .14;
+      w.crate.x = clamp(W * .86, w.crate.r + 6, W - w.crate.r - 6); w.crate.y = ground - 5.2 * u; w.crate.vx = w.crate.vy = w.crate.w = 0; w.crate.rot = 0;
     };
     w.reset = function (dropIn) { w.resetRag(dropIn); w.resetProps(); };
     w.setDt = function (dt) {                 /* change the step size without a velocity jump */
@@ -114,6 +115,7 @@
     w.grab = function (x, y, pad) {
       let best = null, bd = pad;
       for (const o of w.props) {
+        if (o.fixed) continue;
         const d = Math.hypot(x - o.x, y - o.y) - o.r;
         if (d < bd) { bd = d; best = { kind: 'prop', o, ox: x - o.x, oy: y - o.y }; }
       }
@@ -144,6 +146,7 @@
 
     /* ---- one fixed physics step ---- */
     function propStep(o, dt) {
+      if (o.fixed) return;
       if (o.held) {
         const nx = o.x + (w.held.tx - o.x) * .4, ny = o.y + (w.held.ty - o.y) * .4;
         o.x = nx; o.y = ny; o.vx = o.vy = 0;
@@ -171,17 +174,17 @@
 
     /* velocity response: once per step, from the positions at the start of the step */
     function propImpulse(o, dt) {
-      const mo = o.held ? 1e5 : o.m; let power = 0;
+      const mo = (o.held || o.fixed) ? 1e5 : o.m; let power = 0;
       for (const p of w.P) {
         const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy), min = o.r + p.r;
         if (d >= min || d < 1e-4) continue;
         const nx = dx / d, ny = dy / d;
         const vpx = (p.x - p.px) / dt, vpy = (p.y - p.py) / dt;
-        if (ny < -.6 && !o.held) o.vx += (Math.abs(nx) < .03 ? (o.x > w.W / 2 ? -1 : 1) : Math.sign(nx)) * 160 * sc * dt;  /* nothing balances on a head */
+        if (ny < -.6 && !o.held && !o.fixed) o.vx += (Math.abs(nx) < .03 ? (o.x > w.W / 2 ? -1 : 1) : Math.sign(nx)) * 160 * sc * dt;  /* nothing balances on a head */
         const rel = (o.vx - vpx) * nx + (o.vy - vpy) * ny;
         if (rel < 0) {
           const j = -(1 + Math.max(.2, o.e)) * rel / (1 / mo + 1 / p.m);
-          if (!o.held) { o.vx += j * nx / o.m; o.vy += j * ny / o.m; }
+          if (!o.held && !o.fixed) { o.vx += j * nx / o.m; o.vy += j * ny / o.m; }
           p.px += j * nx / p.m * dt; p.py += j * ny / p.m * dt;
           if (-rel > 150 * sc) power += j;   /* resting contact is not a hit */
         }
@@ -190,14 +193,16 @@
     }
     /* positional separation: runs INSIDE the constraint loop so skeleton, props, floor and walls are solved together (stable resting contact) */
     function propSeparate(o) {
-      const mo = o.held ? 1e5 : o.m;
+      const mo = (o.held || o.fixed) ? 1e5 : o.m;
       for (const p of w.P) {
         const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy), min = o.r + p.r;
         if (d >= min || d < 1e-4) continue;
         const nx = dx / d, ny = dy / d, ov = min - d, tot = mo + p.m;
+        if (o.fixed) { p.x -= nx * ov; p.y -= ny * ov; continue; }
         o.x += nx * ov * (p.m / tot); o.y += ny * ov * (p.m / tot);
         p.x -= nx * ov * (mo / tot); p.y -= ny * ov * (mo / tot);
       }
+      if (o.fixed) return;
       const gy = ground + u * .25 - o.r; if (o.y > gy) o.y = gy; if (o.y < o.r) o.y = o.r;
       if (o.x < o.r) o.x = o.r; else if (o.x > W - o.r) o.x = W - o.r;
     }
@@ -205,20 +210,21 @@
     function propVsProp(a, b) {
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
       if (d >= min || d < 1e-4) return;
-      const nx = dx / d, ny = dy / d, ov = min - d, ma = a.held ? 1e5 : a.m, mb = b.held ? 1e5 : b.m, tot = ma + mb;
-      a.x -= nx * ov * (mb / tot); a.y -= ny * ov * (mb / tot); b.x += nx * ov * (ma / tot); b.y += ny * ov * (ma / tot);
+      const nx = dx / d, ny = dy / d, ov = min - d, af = a.held || a.fixed, bf = b.held || b.fixed, ma = af ? 1e5 : a.m, mb = bf ? 1e5 : b.m, tot = ma + mb;
+      if (a.fixed) { b.x += nx * ov; b.y += ny * ov; } else if (b.fixed) { a.x -= nx * ov; a.y -= ny * ov; }
+      else { a.x -= nx * ov * (mb / tot); a.y -= ny * ov * (mb / tot); b.x += nx * ov * (ma / tot); b.y += ny * ov * (ma / tot); }
       const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
       if (rel < 0) {
         const j = -(1 + .4) * rel / (1 / ma + 1 / mb);
-        if (!a.held) { a.vx -= j * nx / a.m; a.vy -= j * ny / a.m; }
-        if (!b.held) { b.vx += j * nx / b.m; b.vy += j * ny / b.m; }
+        if (!af) { a.vx -= j * nx / a.m; a.vy -= j * ny / a.m; }
+        if (!bf) { b.vx += j * nx / b.m; b.vy += j * ny / b.m; }
       }
     }
 
     w.step = function (dt) {
       w.time += dt;
       const P = w.P, held = w.held && w.held.kind === 'rag' ? w.held : null;
-      const maxD = .8 * u, K = 190, C = 15, DAMP = Math.pow(.9985, dt / DT), vmax = 3000 * sc, fk = dt / DT;
+      const maxD = .8 * u, K = w.K, C = w.C, DAMP = Math.pow(w.damp, dt / DT), vmax = 3000 * sc, fk = dt / DT;
 
       /* --- strength / state machine --- */
       const calmNow = (() => { let m = 0; for (const p of P) m = Math.max(m, Math.hypot(p.x - p.px, p.y - p.py) / dt); return m < 70 * sc; })();
@@ -390,8 +396,8 @@
     ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(0, r * .16, r, 0, 7); ctx.fill();
     const gr = ctx.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
     gr.addColorStop(0, '#ff8a7a'); gr.addColorStop(.55, '#ff4d3d'); gr.addColorStop(1, '#b81f14');
-    ctx.fillStyle = gr; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(3, r * .12);
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
   }
   function paintCrate(ctx, s, c) {
     ctx.fillStyle = c.crate; ctx.fillRect(-s, -s, s * 2, s * 2);
@@ -551,7 +557,7 @@
     function pos(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
     const padFor = e => e.pointerType === 'touch' ? 40 : 18;
     function hover(x, y, pad) {
-      for (const o of world.props) if (Math.hypot(x - o.x, y - o.y) - o.r < pad) return true;
+      for (const o of world.props) if (!o.fixed && Math.hypot(x - o.x, y - o.y) - o.r < pad) return true;
       for (const p of world.P) if (Math.hypot(x - p.x, y - p.y) - p.r < pad) return true;
       return false;
     }

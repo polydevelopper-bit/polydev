@@ -81,9 +81,11 @@ nav a.l{font-weight:600;font-size:.95rem;color:var(--mute);text-decoration:none}
 .btn.dark{background:var(--ink);color:var(--bg)}
 .btn.sm{padding:8px 16px;font-size:.9rem}
 .btn[disabled]{opacity:.6;cursor:wait}
-.ico{width:42px;height:42px;padding:0;border-radius:12px;margin-left:12px}
+.ico{width:42px;height:42px;padding:0;border-radius:50%;margin-left:12px;border-color:transparent;background:transparent;box-shadow:none;color:var(--ink)}
+.ico:hover{background:var(--glass);transform:none;box-shadow:none}
+.ico:active{transform:scale(.92);box-shadow:none}
 .ico svg{display:block;flex:none}
-.i-moon{display:none}[data-theme=light] .i-sun{display:none}[data-theme=light] .i-moon{display:block}
+.ico .i-moon{display:none}[data-theme=light] .ico .i-sun{display:none}[data-theme=light] .ico .i-moon{display:block}
 /* flex rows without relying on flex `gap` (old browsers) */
 .cta,.row,.chips,.buy,.pm-chips{display:flex;flex-wrap:wrap;align-items:center;margin:-6px}
 .cta>*,.row>*,.chips>*,.buy>*,.pm-chips>*{margin:6px}
@@ -96,9 +98,6 @@ h1{font-size:2.6rem;font-size:clamp(2.5rem,6.2vw,4.9rem);font-weight:900;text-sh
 .lead{font-size:1.2rem;max-width:30em;margin:22px 0 30px}
 .stage{position:relative;align-self:stretch;min-height:460px}
 .rag{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.hint{position:absolute;left:0;right:0;bottom:8px;display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center;font-size:.9rem;color:var(--mute);font-weight:600}
-.hint .row{pointer-events:auto;justify-content:center;margin:0 0 4px}
-.hint .btn{background:var(--glass)}
 section{padding:92px 0}
 h2{font-size:2rem;font-size:clamp(1.9rem,4vw,3rem);font-weight:900}
 .sub{color:var(--mute);max-width:36em;margin:12px 0 44px}
@@ -213,10 +212,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap}footer .w
       <div class="cta"><a class="btn pri" href="#devlogs">Watch the devlogs</a><a class="btn" href="#source">Get the source code</a></div>
     </div>
     <div class="stage" id="stage">
-      <canvas class="rag" id="rag" role="img" aria-label="A small 2D physics ragdoll. Drag him or the props around, or use the buttons below to knock him over. He always gets back up."></canvas>
-      <div class="hint">
-        <span class="row"><button class="btn sm" id="bShove" type="button">Shove him</button><button class="btn sm" id="bBall" type="button">Throw the ball</button></span>
-        <span id="hint">Grab him. Throw the ball. He always gets back up.</span></div>
+      <canvas class="rag" id="rag" role="img" aria-label="A small 2D physics ragdoll. Drag him or the ball around to knock him over. He always gets back up."></canvas>
     </div>
   </div>
 </div>
@@ -243,10 +239,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap}footer .w
   <h2>FAQ</h2><p class="sub"></p>
   <details><summary>How do I receive the source code?</summary><p>By email. Shortly after your payment is confirmed, a download link for the Unity project is sent to the email address you entered at checkout. If it does not appear in your inbox, check your spam or junk folder.</p></details>
   <details><summary>I entered the wrong email or did not receive the link.</summary><p>Contact <a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> with your order ID (shown after payment) or your payment receipt and we will get it to you.</p></details>
-  <details><summary>Which Unity version is it?</summary><p>The Unity version is shown in the devlog video. Watch it before buying to see exactly what you get.</p></details>
   <details><summary>Can I use it in commercial games?</summary><p>Yes, in your own projects. Reselling or redistributing the source code itself is not allowed.</p></details>
-  <details id="faq-usdc"><summary>Checkout shows a lower amount than the price. Is that normal?</summary><p>Yes. Example: the price is $77, you pay $77 and the page shows "You get 74". The difference is the provider's fee and rate. Your payment is accepted. Just continue.</p></details>
-  <details><summary>Do I need to add money to reach the price?</summary><p>No. Pay the total shown on the checkout page and nothing more. Any provider fee is shown there before you confirm.</p></details>
+  <details id="faq-usdc"><summary>Checkout shows a lower amount than the price. Do I need to add money to reach the price?</summary><p>No, you don't need to add anything. This is normal. Pay the total shown on the checkout page and nothing more.</p><p><b>Example:</b> the price is $77. On the checkout page you pay $77, but the page shows "You get 74". The missing $3 is the payment provider's fee and exchange rate, not money you still owe. Your $77 payment is accepted in full, so do <b>not</b> top up to $80 to "make up" the difference. Just continue, and you get the source code as usual.</p><p>Any provider fee is shown on the checkout page before you confirm.</p></details>
   <details><summary>Do I need crypto or a wallet?</summary><p>No. Pay with card, Apple Pay or Google Pay. The crypto wording is just how some providers work behind the scenes.</p></details>
   <details><summary>My payment is not detected.</summary><p>Card payments can take a minute or two to confirm. Keep the page open, or press "Already paid? Check payment" after a short while. If it still does not update, contact <a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a> with your payment details.</p></details>
   <details><summary>What do you do with my email?</summary><p>It is used only to deliver your download and for order support. It is never shared or used for marketing.</p></details>

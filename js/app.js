@@ -77,8 +77,6 @@ RWPay.autoCheck().then(function (ok) { if (ok) { render(); RWPay.toast('✓ Paym
 
 /* ---------- hero: the 2D active ragdoll (js/ragdoll.js) ---------- */
 try {
-  var hint = $('#hint');
-  var rag = PolyRagdoll.mount($('#rag'), { groundOffset: 100, onFall: function (n) { hint.textContent = n === 1 ? 'Knockdown! Watch him get back up.' : 'Knockdowns: ' + n; } });
-  $('#bShove').onclick = function () { rag.shove(); }; $('#bBall').onclick = function () { rag.throwBall(); };
+  PolyRagdoll.mount($('#rag'), { groundOffset: 100 });
 } catch (err) { try { console.warn('ragdoll disabled', err); } catch (_) {} var s = $('#stage'); if (s) s.style.display = 'none'; }
 })();
