@@ -3,7 +3,7 @@
    Flow: email entry -> create() checkout -> watch() payment status -> report() the confirmed order to the orders service -> confirmation. */
 (function () {
 var CFG = window.RW_PAY = {
-  apiHost: 'dry-morning-3c35.polydev-payment.workers.dev',  
+  apiHost: 'checkout.polydev-payment.workers.dev',  //dry-morning-3c35.polydev-payment.workers.dev
   currency: 'USD', presets: [3, 5, 10, 25], minAmount: 1
 };
 var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
