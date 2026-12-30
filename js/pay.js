@@ -4,7 +4,7 @@
 (function () {
 var CFG = window.RW_PAY = {
   apiHost: 'checkout.polydev-payment.workers.dev',  //dry-morning-3c35.polydev-payment.workers.dev
-  currency: 'USD', presets: [3, 5, 10, 25], minAmount: 1
+  currency: 'USD', presets: [3, 5, 10, 25, 50, 100], defaultAmount: 10, minAmount: 1, maxAmount: 10000
 };
 var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var usd = function (n) { return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); };
@@ -25,7 +25,9 @@ var nice = function (e) { return /failed to fetch|networkerror|load failed|cors/
 var ordersUrl = function () { var o = window.POLYDEV && window.POLYDEV.orders; return (o && o.endpoint) || ''; };
 function outbox() { try { return JSON.parse(localStorage.getItem('rw-outbox') || '[]'); } catch (_) { return []; } }
 function setOutbox(a) { try { localStorage.setItem('rw-outbox', JSON.stringify(a.slice(-30))); } catch (_) {} }
+var isProduct = function (ref) { var p = window.POLYDEV && window.POLYDEV.products; return !!p && Object.prototype.hasOwnProperty.call(p, ref); };
 function report(o) {
+  if (!isProduct(o.ref)) return;   // donations are never sent to the orders service
   if (!ordersUrl()) { try { console.warn('[PolyDev] orders service not configured'); } catch (_) {} return; }
   var p = { id: o.id, product: o.ref, name: o.name || '', amount: o.amount, currency: CFG.currency, email: o.email, ipn: o.ipn || '', t: Date.now(), n: 0 };
   var box = outbox().filter(function (x) { return x.id !== p.id; }); box.push(p); setOutbox(box);   // kept until the service has really accepted it
@@ -51,6 +53,7 @@ async function create(ref, amount, email, name) {
   if (!ready()) throw new Error('Payments are not available right now.');
   var a = Math.round(Number(amount) * 100) / 100;
   if (!(a >= CFG.minAmount)) throw new Error('Minimum is ' + usd(CFG.minAmount) + '.');
+  if (a > CFG.maxAmount) throw new Error('Maximum is ' + usd(CFG.maxAmount) + '.');
   if (!/^https?:$/.test(location.protocol)) throw new Error('Please open the site from its https:// address.');
   if (!EMAIL_RE.test(email || '')) throw new Error('Please enter a valid email address.');
   var id = ref + '-' + Date.now().toString(36) + rnd();                 // unique per order
@@ -78,7 +81,7 @@ async function recheck(ref) {
 /* page load: re-check orders that were started but not confirmed (tab closed, phone locked, ...) and retry unsent reports */
 async function autoCheck() {
   var p = load().filter(function (o) { return !o.paid && o.ipn && Date.now() - o.t < 864e5 * 3; }).slice(-3), any = false;
-  for (var i = 0; i < p.length; i++) { if (await check(p[i])) any = true; }
+  for (var i = 0; i < p.length; i++) { if (await check(p[i]) && isProduct(p[i].ref)) any = true; }
   return any;
 }
 
@@ -107,20 +110,20 @@ function suggest(v) { var m = /^([^\s@]+)@([^\s@]+)$/.exec((v || '').trim().toLo
 function open(o) {
   var fixed = o.price > 0, title = o.title || 'Pay';
   if (!ready()) { modal('<div class="pm-k">Almost there</div><h3>' + E(title) + '</h3><p class="by">Payments are temporarily unavailable. Please try again shortly or contact <a href="mailto:polydevbit@protonmail.com">polydevbit@protonmail.com</a>.</p>'); return; }
-  var def = o.amount || CFG.presets[Math.min(1, CFG.presets.length - 1)];
+  var def = o.amount || CFG.defaultAmount;
   var m = modal('<div class="pm-k">' + (fixed ? 'Source code' : 'Support') + '</div><h3>' + E(title) + '</h3>' + (o.note ? '<p class="by">' + E(o.note) + '</p>' : '') +
     (fixed ? '<div class="pm-amt"><b>' + usd(o.price) + '</b><span>' + E(CFG.currency) + '</span></div><p class="pm-fee">Price of the source code. Some payment providers add a small processing fee; it is shown on their page <b>before</b> you confirm.</p>'
       : '<div class="pm-chips">' + CFG.presets.map(function (a) { return '<button type="button" class="chip' + (a === def ? ' on' : '') + '" data-a="' + a + '">' + usd(a) + '</button>'; }).join('') + '</div><label class="pm-c">Or any amount (' + E(CFG.currency) + ')<input class="pm-ai" type="number" min="' + CFG.minAmount + '" step="0.01" inputmode="decimal" value="' + def + '"></label>') +
-    '<div class="pm-mail"><b>📧 Your download is delivered by email</b><span>Enter the address where you want to receive your ' + E(o.kind || 'purchase') + ' download link. Please double-check it: the link is sent only to this address.</span></div>' +
+    (!fixed ? '' : '<div class="pm-mail"><b>📧 Your download is delivered by email</b><span>Enter the address where you want to receive your ' + E(o.kind || 'purchase') + ' download link. Please double-check it: the link is sent only to this address.</span></div>') +
     '<label class="pm-c">Email address<input class="pm-em" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com"></label>' +
-    '<label class="pm-c">Confirm email address<input class="pm-em2" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="re-enter your email"></label>' +
+    (!fixed ? '' : '<label class="pm-c">Confirm email address<input class="pm-em2" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="re-enter your email"></label>') +
     '<div class="pm-sg" aria-live="polite"></div>' +
     '<button type="button" class="btn pri pm-go pm-card"><svg class="pm-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Pay with card / Apple Pay / Google Pay →</span></button>' +
-    '<p class="pm-s">No account needed. Secure checkout opens in a new tab. Your email is used only for your download and order support.</p><div class="pm-st" aria-live="polite"></div>' +
+    '<p class="pm-s">No account needed. Secure checkout opens in a new tab. ' + (fixed ? 'Your email is used only for your download and order support.' : 'Your email is passed to the payment provider for checkout.') + '</p><div class="pm-st" aria-live="polite"></div>' +
     '<ol class="pm-steps">' +
     '<li><b>Pick any provider</b> on the checkout page (card, Apple Pay or Google Pay are the simplest).</li>' +
-    '<li><b>Pay the total it shows.</b> That is final. Do not change the amount and do not add money to "reach" the price.</li>' +
-    '<li><b>Come back here.</b> Once your payment is confirmed, your ' + E(o.kind || 'purchase') + ' download link is sent to your email shortly.</li></ol>');
+    '<li><b>Pay the total it shows.</b> That is final. Do not change the amount or add money to cover fees.</li>' +
+    '<li><b>Come back here.</b> ' + (fixed ? 'Once your payment is confirmed, your ' + E(o.kind || 'purchase') + ' download link is sent to your email shortly.' : 'This page confirms your support once the payment goes through.') + '</li></ol>');
   var inp = m.querySelector('.pm-ai'), em = m.querySelector('.pm-em'), em2 = m.querySelector('.pm-em2'), sg = m.querySelector('.pm-sg'), st = m.querySelector('.pm-st'), btn = m.querySelector('.pm-card');
   Array.prototype.forEach.call(m.querySelectorAll('.pm-chips .chip'), function (c) {
     c.onclick = function () { inp.value = c.dataset.a; Array.prototype.forEach.call(m.querySelectorAll('.pm-chips .chip'), function (x) { x.classList.toggle('on', x === c); }); };
@@ -128,16 +131,16 @@ function open(o) {
   if (inp) inp.oninput = function () { Array.prototype.forEach.call(m.querySelectorAll('.pm-chips .chip'), function (x) { x.classList.toggle('on', x.dataset.a === inp.value); }); };
   var hint = function () {
     var s = suggest(em.value);
-    if (s) { sg.innerHTML = 'Did you mean <button type="button" class="lnk pm-use">' + E(s) + '</button>?'; sg.querySelector('.pm-use').onclick = function () { em.value = s; em2.value = ''; sg.textContent = ''; em2.focus(); }; }
-    else if (em2.value && em.value.trim().toLowerCase() !== em2.value.trim().toLowerCase()) { sg.className = 'pm-sg bad'; sg.textContent = 'The two email addresses do not match yet.'; return; }
+    if (s) { sg.innerHTML = 'Did you mean <button type="button" class="lnk pm-use">' + E(s) + '</button>?'; sg.querySelector('.pm-use').onclick = function () { em.value = s; sg.textContent = ''; if (em2) { em2.value = ''; em2.focus(); } }; }
+    else if (em2 && em2.value && em.value.trim().toLowerCase() !== em2.value.trim().toLowerCase()) { sg.className = 'pm-sg bad'; sg.textContent = 'The two email addresses do not match yet.'; return; }
     else sg.textContent = '';
     sg.className = 'pm-sg';
   };
-  em.onblur = em2.onblur = hint; em2.oninput = function () { if (sg.className.indexOf('bad') > -1) hint(); };
+  em.onblur = hint; if (em2) { em2.onblur = hint; em2.oninput = function () { if (sg.className.indexOf('bad') > -1) hint(); }; }
   btn.onclick = async function () {
-    var amt = fixed ? o.price : parseFloat(inp.value), label = btn.innerHTML, e1 = (em.value || '').trim(), e2 = (em2.value || '').trim();
+    var amt = fixed ? o.price : parseFloat(inp.value), label = btn.innerHTML, e1 = (em.value || '').trim(), e2 = em2 ? (em2.value || '').trim() : e1;
     st.className = 'pm-st';
-    if (!EMAIL_RE.test(e1)) { st.className = 'pm-st bad'; st.textContent = 'Please enter a valid email address. Your download link is sent there.'; em.focus(); return; }
+    if (!EMAIL_RE.test(e1)) { st.className = 'pm-st bad'; st.textContent = fixed ? 'Please enter a valid email address. Your download link is sent there.' : 'Please enter a valid email address.'; em.focus(); return; }
     if (e1.toLowerCase() !== e2.toLowerCase()) { st.className = 'pm-st bad'; st.textContent = 'The two email addresses do not match. Please check them.'; em2.focus(); return; }
     var tab = window.open('', '_blank');     // opened synchronously inside the click so popup blockers allow it
     btn.disabled = true; btn.textContent = 'Creating your checkout…'; st.textContent = '';
@@ -153,7 +156,7 @@ function wait(m, ord, o, opened) {
   m.querySelector('.pm-b').innerHTML = '<button class="pm-x" aria-label="Close">×</button><div class="pm-k">' + usd(ord.amount) + ' ' + E(CFG.currency) + '</div><h3>' + (opened ? 'Complete the payment in the checkout tab' : 'Open the checkout to pay') + '</h3>' +
     (opened ? '<div class="pm-spin"></div>' : '') +
     '<p class="by">' + (opened ? 'Finish paying in the checkout tab, then come back here and keep this page open. It confirms your payment automatically.' : 'Your browser blocked the new tab. Tap the button below to open the checkout, pay, then come back here.') + '</p>' +
-    '<div class="pm-mail"><b>📧 Your download link will be sent to:</b><span class="pm-addr">' + E(ord.email) + '</span><span>Not right? Close this window and start again before paying.</span></div>' +
+    (!isProduct(ord.ref) ? '' : '<div class="pm-mail"><b>📧 Your download link will be sent to:</b><span class="pm-addr">' + E(ord.email) + '</span><span>Not right? Close this window and start again before paying.</span></div>') +
     '<p><a class="btn ' + (opened ? 'sm' : 'pri') + '" href="' + E(ord.url) + '" target="_blank" rel="noopener">' + (opened ? 'Re-open checkout ↗' : 'Open checkout ↗') + '</a> <button type="button" class="btn sm dark pm-chk">I\'ve paid — check now</button></p><div class="pm-st" aria-live="polite"></div>';
   var st = m.querySelector('.pm-st');
   m.querySelector('.pm-chk').onclick = async function () { st.className = 'pm-st'; st.textContent = 'Checking…'; var w = watchers.get(ord.id), ok = w ? await w.now() : false; if (!ok) st.textContent = 'Not seen yet — it can take a minute or two to confirm.'; };
@@ -175,7 +178,7 @@ var wakeAll = function () { if (!document.hidden) watchers.forEach(function (w) 
 document.addEventListener('visibilitychange', wakeAll); addEventListener('focus', wakeAll);
 function finish(ord, o) {
   if (M && M.dataset.order === ord.id) return done(M, ord, o);
-  burst(); toast('✓ Payment received. Your download link is on its way.'); if (o.onPaid) o.onPaid();
+  burst(); toast(isProduct(ord.ref) ? '✓ Payment received. Your download link is on its way.' : '✓ Thank you for your support!'); if (o.onPaid) o.onPaid();
 }
 function done(m, ord, o) {
   burst();

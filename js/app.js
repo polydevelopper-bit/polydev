@@ -25,6 +25,7 @@ function metaHtml(ord) {
   return '<div class="meta"><div>Order ID: <code>' + E(ord.id) + '</code></div><div>' + E(A.note || 'Questions about your order?') + ' <a href="mailto:' + E(P.email) + '?subject=' + subj + '&body=' + body + '">Contact support</a></div></div>';
 }
 function afterHtml(ord) {
+  if (!P.products[ord.ref]) return '<h3>Thank you for your support!</h3><p class="by">Your ' + usd(ord.amount) + ' payment was received. It helps me make the next devlog.</p><div class="dl">' + metaHtml(ord) + '</div>';
   var A = P.afterPayment || {};
   return '<h3>' + E(A.headline || 'Payment received!') + '</h3><p class="by">' + afterMsg(ord) + '</p><div class="dl">' + metaHtml(ord) + '</div>';
 }
@@ -56,6 +57,8 @@ function render() {
   }).join('');
 }
 document.addEventListener('click', function (e) {
+  var s = e.target.closest('[data-support]');
+  if (s) RWPay.open({ ref: 'support', title: 'Support development', name: 'Support', amount: Number(s.dataset.support) || 0, afterHtml: afterHtml });
   var b = e.target.closest('[data-buy]');
   if (b) {
     var ref = b.dataset.buy, p = P.products[ref];
