@@ -4,7 +4,7 @@
 (function () {
 var CFG = window.RW_PAY = {
   apiHost: 'checkout.polydev-payment.workers.dev',  //dry-morning-3c35.polydev-payment.workers.dev
-  currency: 'USD', presets: [3, 5, 10, 25, 50, 100], defaultAmount: 10, minAmount: 1, maxAmount: 10000
+  currency: 'USD', presets: [3, 5, 10, 25, 50, 100], defaultAmount: 10, minAmount: 2, maxAmount: 10000
 };
 var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var usd = function (n) { return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); };
