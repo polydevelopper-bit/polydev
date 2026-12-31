@@ -27,10 +27,19 @@
   const LINKS = [
     ['head', 'neck'], ['neck', 'sL'], ['neck', 'sR'], ['sL', 'sR'], ['hL', 'hR'],
     ['sL', 'hL'], ['sR', 'hR'], ['sL', 'hR'], ['sR', 'hL'], ['neck', 'hL'], ['neck', 'hR'],
-    ['head', 'sL'], ['head', 'sR'],
+    
     ['sL', 'eL'], ['eL', 'wL'], ['sR', 'eR'], ['eR', 'wR'],
     ['hL', 'kL'], ['kL', 'fL'], ['hR', 'kR'], ['kR', 'fR']
   ];
+
+  const JOINTS = [
+    ['sL', 'sR', 'neck', 'head', -32, 32],
+    ['sL', 'hL', 'sL', 'eL', -30, 150], ['sR', 'hR', 'sR', 'eR', -150, 30],
+    ['sL', 'eL', 'eL', 'wL', -25, 135], ['sR', 'eR', 'eR', 'wR', -135, 25],
+    ['sL', 'hL', 'hL', 'kL', -20, 70], ['sR', 'hR', 'hR', 'kR', -70, 20],
+    ['hL', 'kL', 'kL', 'fL', -105, 8], ['hR', 'kR', 'kR', 'fR', -8, 105]
+  ];
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   function createWorld(W, H, opt) {
     opt = opt || {};
@@ -55,6 +64,66 @@
       return { a: idx[a], b: idx[b], len: Math.hypot(A[0] - B[0], A[1] - B[1]) * u };
     });
 
+    const restAngle = ([a, b, j, c]) => {
+      const rx = POSE[b][0] - POSE[a][0], ry = POSE[a][1] - POSE[b][1], dx = POSE[c][0] - POSE[j][0], dy = POSE[j][1] - POSE[c][1];
+      return Math.atan2(rx * dy - ry * dx, rx * dx + ry * dy);
+    };
+    w.J = JOINTS.map(q => ({ a: idx[q[0]], b: idx[q[1]], j: idx[q[2]], c: idx[q[3]], rest: restAngle(q), lo: q[4] * Math.PI / 180, hi: q[5] * Math.PI / 180, last: 0 }));
+    const relAngle = J => {
+      const P = w.P, rx = P[J.b].x - P[J.a].x, ry = P[J.b].y - P[J.a].y, dx = P[J.c].x - P[J.j].x, dy = P[J.c].y - P[J.j].y;
+      return wrap(Math.atan2(rx * dy - ry * dx, rx * dx + ry * dy) - J.rest);
+    };
+    w.relAngle = relAngle;
+    /* rotate a bone back inside its range. Mass weighted, so it never adds a push of its own */
+    function limitJoint(J, held) {
+      const P = w.P, A = P[J.a], B = P[J.b], O = P[J.j], C = P[J.c];
+      const t = J.last + wrap(relAngle(J) - J.last);          /* continuous: a limb can't sneak round the back */
+      const goal = clamp(t, J.lo, J.hi); J.last = goal;
+      const err = t - goal; if (Math.abs(err) < 1e-4) return;
+      const rx = B.x - A.x, ry = B.y - A.y, dx = C.x - O.x, dy = C.y - O.y, r2 = rx * rx + ry * ry || 1, d2 = dx * dx + dy * dy || 1;
+      const g = new Map(), add = (p, x, y) => { const v = g.get(p) || [0, 0]; v[0] += x; v[1] += y; g.set(p, v); };
+      add(C, -dy / d2, dx / d2); add(O, dy / d2, -dx / d2); add(B, ry / r2, -rx / r2); add(A, -ry / r2, rx / r2);
+      let sum = 0; for (const [p, v] of g) if (!(held && held.p === p)) sum += (v[0] * v[0] + v[1] * v[1]) / p.m;
+      if (sum < 1e-12) return;
+      const l = -clamp(err, -.35, .35) * .8 / sum;
+      for (const [p, v] of g) if (!(held && held.p === p)) { p.x += l * v[0] / p.m; p.y += l * v[1] / p.m; }
+    }
+    /* the torso is one solid piece: fit its rest shape by rotation only, so it can never fold inside out */
+    const TORSO = ['neck', 'sL', 'sR', 'hL', 'hR'].map(n => idx[n]);
+    function solidTorso(held) {
+      const P = w.P, mass = p => held && held.p === p ? 1e4 : p.m;
+      let M = 0, cx = 0, cy = 0, qx = 0, qy = 0;
+      for (const i of TORSO) { const p = P[i], m = mass(p); M += m; cx += m * p.x; cy += m * p.y; qx += m * p.tx * u; qy -= m * p.ty * u; }
+      cx /= M; cy /= M; qx /= M; qy /= M;
+      let dot = 0, cross = 0;
+      for (const i of TORSO) {
+        const p = P[i], m = mass(p), ax = p.tx * u - qx, ay = -p.ty * u - qy, bx = p.x - cx, by = p.y - cy;
+        dot += m * (ax * bx + ay * by); cross += m * (ax * by - ay * bx);
+      }
+      const t = Math.atan2(cross, dot), c = Math.cos(t), sn = Math.sin(t);
+      for (const i of TORSO) {
+        const p = P[i]; if (held && held.p === p) continue;
+        const ax = p.tx * u - qx, ay = -p.ty * u - qy;
+        p.x += (cx + ax * c - ay * sn - p.x) * .6; p.y += (cy + ax * sn + ay * c - p.y) * .6;
+      }
+    }
+    /* hard stop after the solver: swing everything below the joint back into range (bone lengths are untouched) */
+    const BELOW = { head: ['head'], eL: ['eL', 'wL'], eR: ['eR', 'wR'], wL: ['wL'], wR: ['wR'], kL: ['kL', 'fL'], kR: ['kR', 'fR'], fL: ['fL'], fR: ['fR'] };
+    w.J.forEach(J => { const names = BELOW[NAMES[J.c]]; J.below = w.P.filter(p => names.includes(p.n)); J.above = w.P.filter(p => !names.includes(p.n)); });
+    function hardStop(J, held) {
+      const a = relAngle(J); if (a >= J.lo && a <= J.hi) return;
+      const toLo = wrap(J.lo - a), toHi = wrap(J.hi - a);
+      let turn = Math.abs(toLo) < Math.abs(toHi) ? toLo : toHi, pts = J.below;
+      if (held && pts.includes(held.p)) { pts = J.above; turn = -turn; }     /* the held part stays put, the body follows */
+      const O = w.P[J.j], ox = O.x, oy = O.y, c = Math.cos(turn), sn = Math.sin(turn);
+      for (const p of pts) {
+        const x = ox + (p.x - ox) * c - (p.y - oy) * sn, y = oy + (p.x - ox) * sn + (p.y - oy) * c;
+        p.px += (x - p.x) * .9; p.py += (y - p.y) * .9; p.x = x; p.y = y;     /* no added bounce */
+      }
+      J.last = clamp(relAngle(J), J.lo, J.hi);
+    }
+    const resetJoints = () => { for (const J of w.J) J.last = clamp(relAngle(J), J.lo, J.hi); };
+
     w.ball = { kind: 'ball', x: 0, y: 0, vx: 0, vy: 0, r: clamp(1.35 * u, 22, 40), m: 4, e: .58, rot: 0, w: 0, held: 0 };
     w.crate = { kind: 'crate', x: 0, y: 0, vx: 0, vy: 0, r: 1.7 * u, m: 10, e: .12, rot: 0, w: 0, held: 0, fixed: 1 };   /* fixed: a static box floating in the air, never moves */
     w.props = [w.ball, w.crate];
@@ -69,6 +138,7 @@
       }
       w.state = dropIn ? 'down' : 'stand'; w.s = dropIn ? 0 : 1; w.downT = dropIn ? .55 : 0; w.hitFlag = 0; w.held = null; w.errT = 0;
       for (const o of w.props) o.held = 0;
+      resetJoints();
       w.asleep = false; w.calm = 0; w.calm2 = 0; w.awakeT = 0;
     };
     w.resetProps = function () {
@@ -139,7 +209,8 @@
       if (h.kind === 'prop') {
         h.o.held = 0; h.o.vx = vx; h.o.vy = vy; h.o.w = vx * .004 / sc;
       } else {
-        for (const p of w.P) { p.px = p.x - (p === h.p ? vx : vx * .5) * DT; p.py = p.y - (p === h.p ? vy : vy * .5) * DT; }
+        const m = Math.min(1, 2600 * sc / (Math.hypot(vx, vy) || 1));
+        h.p.px = h.p.x - vx * m * w.dt; h.p.py = h.p.y - vy * m * w.dt;
       }
       w.touch();
     };
@@ -228,8 +299,9 @@
 
       /* --- strength / state machine --- */
       const calmNow = (() => { let m = 0; for (const p of P) m = Math.max(m, Math.hypot(p.x - p.px, p.y - p.py) / dt); return m < 70 * sc; })();
-      if (w.state === 'stand') {
-        const cap = held ? .2 : 1;
+      if (held) { w.state = 'down'; w.downT = 0; w.s = 0; }
+      else if (w.state === 'stand') {
+        const cap = 1;
         if (w.s > cap) w.s = Math.max(cap, w.s - 4 * dt); else w.s = Math.min(cap, w.s + .9 * dt);
         if (!held && w.s < .27) { w.state = 'down'; w.downT = 0; w.falls++; if (w.onFall) w.onFall(w.falls); }
       } else if (w.state === 'down') {
@@ -269,20 +341,25 @@
       for (const o of w.props) propImpulse(o, dt);
 
       /* --- held ragdoll joint follows the pointer --- */
-      if (held) { const p = held.p; p.x += (held.tx - p.x) * .45; p.y += (held.ty - p.y) * .45; p.px = p.x; p.py = p.y; }
+      if (held) {
+        const p = held.p, gx = clamp(held.tx, p.r + 2, W - p.r - 2), gy = clamp(held.ty, p.r + 2, ground - p.r - u * .5),   /* can't be pushed through the floor or walls */
+          dx = (gx - p.x) * .35, dy = (gy - p.y) * .35, m = Math.min(1, 2600 * sc * dt / (Math.hypot(dx, dy) || 1));
+        p.px = p.x; p.py = p.y; p.x += dx * m; p.y += dy * m;
+      }
 
       /* --- constraints + ground/walls --- */
       let landed = 0;
       for (let it = 0; it < w.iter; it++) {
         for (const l of w.L) {
           const A = P[l.a], B = P[l.b];
-          let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1e-4;
-          const diff = (d - l.len) / d * .5;
-          const aFix = held && held.p === A, bFix = held && held.p === B;
-          if (aFix) { B.x -= dx * diff * 2; B.y -= dy * diff * 2; }
-          else if (bFix) { A.x += dx * diff * 2; A.y += dy * diff * 2; }
-          else { A.x += dx * diff; A.y += dy * diff; B.x -= dx * diff; B.y -= dy * diff; }
+          const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1e-4;
+          const wa = held && held.p === A ? 0 : 1 / A.m, wb = held && held.p === B ? 0 : 1 / B.m;
+          if (wa + wb === 0) continue;
+          const k = (d - l.len) / d / (wa + wb);
+          A.x += dx * k * wa; A.y += dy * k * wa; B.x -= dx * k * wb; B.y -= dy * k * wb;
         }
+        solidTorso(held);
+        for (const J of w.J) limitJoint(J, held);
         for (const o of w.props) propSeparate(o);
         for (const p of P) {
           const gy = ground - p.r;
@@ -293,6 +370,12 @@
           if (p.x < p.r + 2) p.x = p.r + 2; else if (p.x > W - p.r - 2) p.x = W - p.r - 2;
           if (p.y < p.r + 2) { p.y = p.r + 2; if (p.py > p.y) p.py = p.y; }   /* ceiling */
         }
+      }
+      for (const l of w.L) {
+        const A = P[l.a], B = P[l.b];
+        const rx = (B.x - B.px) - (A.x - A.px), ry = (B.y - B.py) - (A.y - A.py), f = .012 * fk / (A.m + B.m);
+        if (!(held && held.p === A)) { A.px -= rx * f * B.m; A.py -= ry * f * B.m; }
+        if (!(held && held.p === B)) { B.px += rx * f * A.m; B.py += ry * f * A.m; }
       }
       for (const p of P) {
         if (p.on) {                                   /* ground friction */
@@ -305,32 +388,7 @@
       if (landed > 0 && (w.state === 'stand' || w.state === 'rise')) w.hit(landed / u * .0016);
 
 
-      /* --- anti-tangle: a distance-only skeleton can mirror itself or push the head into the torso.
-             The figure is left/right symmetric, so a mirrored body is fixed by swapping the left/right labels. --- */
-      {
-        const g = n => P[w.idx[n]], sL = g('sL'), sR = g('sR'), hL = g('hL'), hR = g('hR');
-        const cr = (sR.x - sL.x) * (hL.y - sL.y) - (sR.y - sL.y) * (hL.x - sL.x);
-        if (cr < -.15 * 6.6 * u * u) {
-          for (const pr of [['sL', 'sR'], ['hL', 'hR'], ['eL', 'eR'], ['wL', 'wR'], ['kL', 'kR'], ['fL', 'fR']]) {
-            const a = g(pr[0]), b = g(pr[1]), t = [a.x, a.y, a.px, a.py];
-            a.x = b.x; a.y = b.y; a.px = b.px; a.py = b.py; b.x = t[0]; b.y = t[1]; b.px = t[2]; b.py = t[3];
-          }
-        }
-        /* hips twisted against the shoulders (bow-tie torso): swap the legs' labels */
-        {
-          const ax = sR.x - sL.x, ay = sR.y - sL.y, bx = hR.x - hL.x, by = hR.y - hL.y, m = Math.hypot(ax, ay) * Math.hypot(bx, by);
-          if (m > 1 && ax * bx + ay * by < -.5 * m) {
-            for (const pr of [['hL', 'hR'], ['kL', 'kR'], ['fL', 'fR']]) {
-              const a = g(pr[0]), b = g(pr[1]), t = [a.x, a.y, a.px, a.py];
-              a.x = b.x; a.y = b.y; a.px = b.px; a.py = b.py; b.x = t[0]; b.y = t[1]; b.px = t[2]; b.py = t[3];
-            }
-          }
-        }
-        const nk = g('neck'), hd = g('head'), mx = (hL.x + hR.x) / 2, my = (hL.y + hR.y) / 2;
-        const ax = nk.x - mx, ay = nk.y - my, al2 = ax * ax + ay * ay || 1, hx = hd.x - nk.x, hy = hd.y - nk.y, dot = hx * ax + hy * ay;
-        if (dot < 0) { const k = -2 * dot / al2; hd.x += ax * k; hd.y += ay * k; hd.px = hd.x; hd.py = hd.y; }
-      }
-
+      for (const J of w.J) hardStop(J, held);
 
       /* --- final boundary pass (anti-flip / pinning can move things after the solver) --- */
       for (const p of P) {
